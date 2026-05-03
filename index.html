@@ -3,1263 +3,622 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Plano Cartesiano – Revisão 7º Ano</title>
+<title>Plano Cartesiano - Revisao 7 Ano</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Syne:wght@700;800&display=swap" rel="stylesheet">
 <style>
 :root {
-  --blue: #1a6fc4;
-  --blue-light: #dbeeff;
-  --blue-mid: #4a9eed;
-  --green: #1e8a45;
-  --green-light: #d4f5e2;
-  --amber: #c47a00;
-  --amber-light: #fff3cc;
-  --coral: #c43a1a;
-  --coral-light: #fde8e2;
-  --purple: #6b3dc4;
-  --purple-light: #ede6ff;
-  --gray: #f0f2f7;
-  --text: #0f172a;
-  --text-muted: #64748b;
-  --white: #ffffff;
-  --radius: 14px;
-  --card-pad: clamp(1.2rem, 2.5vw, 3rem);
-  --gap: clamp(0.75rem, 1.5vw, 1.5rem);
+  --blue:#1a6fc4;--blue-light:#dbeeff;--blue-mid:#4a9eed;
+  --green:#1e8a45;--green-light:#d4f5e2;
+  --amber:#c47a00;--amber-light:#fff3cc;
+  --coral:#c43a1a;--coral-light:#fde8e2;
+  --purple:#6b3dc4;--purple-light:#ede6ff;
+  --gray:#f0f2f7;--text:#0f172a;--text-muted:#64748b;--white:#fff;
+  --radius:14px;--card-pad:clamp(.9rem,2.5vw,2.5rem);--gap:clamp(.6rem,1.5vw,1.4rem);
 }
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{font-family:'Nunito',sans-serif;font-size:15px;background:#090915;color:var(--text);height:100%;width:100%;overscroll-behavior:none;-webkit-text-size-adjust:100%}
 
-*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+#stars{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse at 25% 40%,#14143a 0%,#090915 65%);pointer-events:none}
+.star{position:absolute;border-radius:50%;background:white;animation:twinkle var(--d,3s) ease-in-out infinite alternate;opacity:var(--o,.5)}
+@keyframes twinkle{from{transform:scale(1);opacity:var(--o,.5)}to{transform:scale(1.6);opacity:calc(var(--o,.5)*0.25)}}
 
-html, body {
-  font-family: 'Nunito', sans-serif;
-  font-size: 15px;
-  background: #090915;
-  color: var(--text);
-  height: 100%;
-  width: 100%;
-  overscroll-behavior: none;
-  -webkit-text-size-adjust: 100%;
-}
+#progress{position:fixed;top:0;left:0;z-index:300;height:4px;width:0%;background:linear-gradient(90deg,#4a9eed,#a78bfa);transition:width .5s ease}
+#slide-badge{position:fixed;top:14px;left:18px;z-index:200;font-size:12px;font-weight:700;color:rgba(255,255,255,.45);letter-spacing:.04em;pointer-events:none}
+#hint{position:fixed;top:14px;right:18px;z-index:200;display:flex;gap:6px;align-items:center}
+.hint-key{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:3px 8px;font-size:11px;color:rgba(255,255,255,.45)}
+@media(pointer:coarse){#hint{display:none}}
 
-/* ─── STARS ─── */
-#stars {
-  position: fixed; inset: 0; z-index: 0;
-  background: radial-gradient(ellipse at 25% 40%, #14143a 0%, #090915 65%);
-  pointer-events: none;
-}
-.star {
-  position: absolute; border-radius: 50%; background: white;
-  animation: twinkle var(--d,3s) ease-in-out infinite alternate;
-  opacity: var(--o,.5);
-}
-@keyframes twinkle {
-  from { transform: scale(1); opacity: var(--o,.5); }
-  to   { transform: scale(1.6); opacity: calc(var(--o,.5)*0.25); }
-}
+#slides-outer{position:fixed;inset:0;z-index:1;overflow:hidden}
 
-/* ─── PROGRESS ─── */
-#progress {
-  position: fixed; top: 0; left: 0; z-index: 300;
-  height: 4px; width: 0%;
-  background: linear-gradient(90deg, #4a9eed, #a78bfa);
-  transition: width 0.5s ease;
+/* FIX 2: slides com overflow-y auto para scroll interno */
+.slide{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  padding:clamp(48px,6vh,64px) clamp(.5rem,2vw,2.5rem) clamp(72px,10vh,92px);
+  opacity:0;transform:translateY(50px) scale(0.97);
+  transition:opacity .6s cubic-bezier(.4,0,.2,1),transform .6s cubic-bezier(.4,0,.2,1);
+  pointer-events:none;will-change:transform,opacity;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain
 }
+.slide.active{opacity:1;transform:none;pointer-events:all}
 
-/* ─── TOP BADGE ─── */
-#slide-badge {
-  position: fixed; top: 14px; left: 18px;
-  z-index: 200;
-  font-size: 12px; font-weight: 700;
-  color: rgba(255,255,255,0.45);
-  letter-spacing: 0.04em;
-  pointer-events: none;
+.card{
+  background:rgba(255,255,255,.975);border-radius:clamp(16px,2vw,28px);
+  padding:var(--card-pad);width:100%;max-width:clamp(480px,90vw,1100px);
+  box-shadow:0 24px 80px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.08);
+  position:relative;overflow:hidden;flex-shrink:0
 }
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:var(--card-accent,linear-gradient(90deg,#1a6fc4,#6b3dc4))}
 
-/* ─── HINT ─── */
-#hint {
-  position: fixed; top: 14px; right: 18px;
-  z-index: 200;
-  display: flex; gap: 6px; align-items: center;
-}
-.hint-key {
-  background: rgba(255,255,255,0.08);
-  border: 1px solid rgba(255,255,255,0.18);
-  border-radius: 6px; padding: 3px 8px;
-  font-size: 11px; color: rgba(255,255,255,0.45);
-}
-@media (pointer: coarse) { #hint { display: none; } }
+.slide-tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:4px 12px;border-radius:99px;background:var(--tag-bg,#dbeeff);color:var(--tag-color,#1a4f8c);margin-bottom:clamp(.35rem,.8vw,.8rem)}
+.slide-title{font-family:'Syne',sans-serif;font-size:clamp(1.1rem,2vw,2.2rem);font-weight:800;color:var(--text);margin-bottom:clamp(.45rem,1.2vw,1.1rem);line-height:1.15}
 
-/* ─── SLIDE WRAPPER ─── */
-#slides-outer {
-  position: fixed; inset: 0; z-index: 1;
-  overflow: hidden;
-}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--gap)*.85)}
+@media(max-width:600px){.two-col{grid-template-columns:1fr}.three-col{grid-template-columns:1fr 1fr}}
 
-/* ─── SLIDES ─── */
-.slide {
-  position: absolute; inset: 0;
-  display: flex; flex-direction: column;
-  align-items: center; justify-content: center;
-  padding: clamp(0.5rem, 2vw, 2.5rem);
-  padding-bottom: clamp(70px, 10vh, 90px);
-  opacity: 0;
-  transform: translateY(50px) scale(0.97);
-  transition: opacity 0.6s cubic-bezier(.4,0,.2,1), transform 0.6s cubic-bezier(.4,0,.2,1);
-  pointer-events: none;
-  will-change: transform, opacity;
-}
-.slide.active {
-  opacity: 1; transform: none; pointer-events: all;
-}
+.info-box{background:var(--gray);border-radius:var(--radius);padding:clamp(.6rem,.9vw,1rem) clamp(.7rem,1.1vw,1.2rem);border:1.5px solid transparent}
+.info-box h3{font-size:13px;font-weight:700;color:var(--text);margin-bottom:.3rem}
+.info-box p,.info-box li{font-size:12px;color:var(--text-muted);line-height:1.6}
+.info-box ul{padding-left:1.1rem}
+.info-box li{margin-bottom:2px}
 
-/* ─── CARD ─── */
-.card {
-  background: rgba(255,255,255,0.975);
-  border-radius: clamp(16px, 2vw, 28px);
-  padding: var(--card-pad);
-  width: 100%;
-  max-width: clamp(480px, 80vw, 1100px);
-  box-shadow: 0 24px 80px rgba(0,0,0,.25), 0 0 0 1px rgba(255,255,255,.08);
-  position: relative; overflow: hidden;
-}
-.card::before {
-  content: '';
-  position: absolute; top: 0; left: 0; right: 0; height: 5px;
-  background: var(--card-accent, linear-gradient(90deg,#1a6fc4,#6b3dc4));
-}
+.step-list{display:flex;flex-direction:column;gap:clamp(5px,.7vw,9px)}
+.step-item{display:flex;gap:9px;align-items:flex-start}
+.step-num{min-width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:white;background:var(--blue);flex-shrink:0;margin-top:1px}
+.step-text{font-size:12px;color:var(--text-muted);line-height:1.55}
+.step-text strong{color:var(--text);font-weight:700}
 
-/* ─── TYPOGRAPHY ─── */
-.slide-tag {
-  display: inline-flex; align-items: center; gap: 5px;
-  font-size: 11px; font-weight: 800; letter-spacing: .1em;
-  text-transform: uppercase;
-  padding: 4px 12px; border-radius: 99px;
-  background: var(--tag-bg,#dbeeff); color: var(--tag-color,#1a4f8c);
-  margin-bottom: clamp(0.5rem,.8vw,1rem);
-}
-.slide-title {
-  font-family: 'Syne', sans-serif;
-  font-size: clamp(1.3rem, 2vw, 2.2rem);
-  font-weight: 800; color: var(--text);
-  margin-bottom: clamp(0.75rem,1.2vw,1.5rem);
-  line-height: 1.15;
-}
+.tip-box{background:var(--green-light);border-left:4px solid var(--green);border-radius:0 10px 10px 0;padding:.5rem .8rem;margin-top:.5rem;font-size:12px;color:#155a30;line-height:1.55}
+.warn-box{background:var(--amber-light);border-left:4px solid var(--amber);border-radius:0 10px 10px 0;padding:.5rem .8rem;margin-top:.5rem;font-size:12px;color:#7a4e00;line-height:1.55}
 
-/* ─── LAYOUT GRIDS ─── */
-.two-col {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--gap);
-}
-.three-col {
-  display: grid;
-  grid-template-columns: repeat(3,1fr);
-  gap: calc(var(--gap)*.85);
-}
-@media (max-width: 600px) {
-  .two-col   { grid-template-columns: 1fr; }
-  .three-col { grid-template-columns: 1fr 1fr; }
-}
+.fraction-visual{background:var(--blue-light);border:2px solid var(--blue-mid);border-radius:var(--radius);padding:.7rem 1rem;text-align:center;margin:.5rem 0;font-family:'Syne',sans-serif;font-weight:800}
+.frac-big{display:inline-flex;align-items:center;gap:12px;font-size:clamp(13px,1.6vw,21px);color:var(--blue)}
+.frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1.1}
+.frac-num{border-bottom:2px solid currentColor;padding-bottom:2px}
+.frac-den{padding-top:2px}
+.k-highlight{color:#c43a1a;font-weight:900}
 
-/* ─── INFO BOX ─── */
-.info-box {
-  background: var(--gray); border-radius: var(--radius);
-  padding: clamp(.75rem,.9vw,1.1rem) clamp(.85rem,1.1vw,1.3rem);
-  border: 1.5px solid transparent;
-}
-.info-box h3 { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: .35rem; }
-.info-box p, .info-box li { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
-.info-box ul { padding-left: 1.1rem; }
-.info-box li { margin-bottom: 2px; }
+.quad-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:7px}
+.q-box{border-radius:11px;padding:.55rem .75rem;border:1.5px solid transparent;transition:transform .2s,box-shadow .2s;cursor:pointer;user-select:none;position:relative;overflow:hidden}
+.q-box:hover{transform:scale(1.03);box-shadow:0 6px 20px rgba(0,0,0,.1)}
+.q-label{font-weight:800;font-size:12px;margin-bottom:2px}
+.q-desc{font-size:11px;line-height:1.5}
+.q1{background:#e8f7ee;border-color:#6fcf97}.q1 .q-label{color:#1a5c35}.q1 .q-desc{color:#2d8a4e}
+.q2{background:#fff8e0;border-color:#f4c430}.q2 .q-label{color:#7a4e00}.q2 .q-desc{color:#c47a00}
+.q3{background:#fde8e2;border-color:#f4896b}.q3 .q-label{color:#7a1a00}.q3 .q-desc{color:#c43a1a}
+.q4{background:#e6f0ff;border-color:#7eb3f5}.q4 .q-label{color:#0c3370}.q4 .q-desc{color:#1a6fc4}
 
-/* ─── STEP LIST ─── */
-.step-list { display: flex; flex-direction: column; gap: clamp(7px,.7vw,11px); }
-.step-item { display: flex; gap: 10px; align-items: flex-start; }
-.step-num {
-  min-width: 26px; height: 26px;
-  border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  font-size: 13px; font-weight: 700; color: white;
-  background: var(--blue); flex-shrink: 0; margin-top: 1px;
-}
-.step-text { font-size: 13px; color: var(--text-muted); line-height: 1.55; }
-.step-text strong { color: var(--text); font-weight: 700; }
+.q-overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:rgba(9,9,21,.75);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .25s ease}
+.q-overlay.visible{opacity:1;pointer-events:all}
+.q-zoom-card{border-radius:20px;padding:1.5rem 2rem;max-width:380px;width:90%;transform:scale(.85);transition:transform .3s cubic-bezier(.34,1.56,.64,1);box-shadow:0 32px 80px rgba(0,0,0,.4)}
+.q-overlay.visible .q-zoom-card{transform:scale(1)}
+.q-zoom-title{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;margin-bottom:.3rem}
+.q-zoom-sign{font-size:1.1rem;font-weight:700;margin-bottom:.8rem;opacity:.8}
+.q-examples{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:.6rem}
+.q-example-point{border-radius:10px;padding:8px 12px;text-align:center;font-size:14px;font-weight:700;border:1.5px solid rgba(0,0,0,.1)}
+.q-hint{font-size:12px;margin-top:.8rem;opacity:.7;font-style:italic;text-align:center}
 
-/* ─── TIP / WARN ─── */
-.tip-box {
-  background: var(--green-light); border-left: 4px solid var(--green);
-  border-radius: 0 10px 10px 0; padding: .6rem .9rem;
-  margin-top: .6rem; font-size: 13px; color: #155a30; line-height: 1.55;
-}
-.warn-box {
-  background: var(--amber-light); border-left: 4px solid var(--amber);
-  border-radius: 0 10px 10px 0; padding: .6rem .9rem;
-  margin-top: .6rem; font-size: 13px; color: #7a4e00; line-height: 1.55;
-}
+.chip{display:inline-block;padding:2px 8px;border-radius:99px;font-weight:700;font-size:12px}
+.chip-blue{background:var(--blue-light);color:var(--blue)}
+.chip-green{background:var(--green-light);color:var(--green)}
 
-/* ─── FORMULA BOX ─── */
-.formula-box {
-  background: var(--blue-light); border: 2px solid var(--blue-mid);
-  border-radius: var(--radius); padding: .8rem 1.1rem;
-  text-align: center; margin: .65rem 0;
-  font-family: 'Syne', sans-serif;
-  font-size: clamp(14px,1.4vw,20px); font-weight: 700; color: var(--blue);
-}
+#nav{position:fixed;bottom:clamp(10px,2.5vh,28px);left:50%;transform:translateX(-50%);z-index:200;display:flex;align-items:center;gap:clamp(6px,1vw,14px);background:rgba(255,255,255,.10);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.22);border-radius:99px;padding:clamp(5px,.6vw,9px) clamp(10px,1.5vw,20px);box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.nav-btn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:white;border-radius:99px;padding:clamp(6px,.6vw,10px) clamp(14px,1.6vw,24px);font-size:15px;font-weight:800;cursor:pointer;transition:all .2s;font-family:'Nunito',sans-serif;min-width:44px;min-height:40px;display:flex;align-items:center;justify-content:center}
+.nav-btn:hover:not(:disabled){background:rgba(255,255,255,.28);transform:scale(1.06)}
+.nav-btn:disabled{opacity:.3;cursor:default}
+.nav-btn:active:not(:disabled){transform:scale(.96)}
+#slide-info{font-size:12px;font-weight:700;color:white;letter-spacing:.05em;min-width:44px;text-align:center}
+.dot-row{display:flex;gap:5px;align-items:center}
+.dot{width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.3);cursor:pointer;transition:all .3s;min-width:6px}
+.dot.active{width:18px;background:white}
 
-/* ─── FRACTION ─── */
-.fraction-visual {
-  background: var(--blue-light); border: 2px solid var(--blue-mid);
-  border-radius: var(--radius); padding: 1rem 1.5rem;
-  text-align: center; margin: .65rem 0;
-  font-family: 'Syne', sans-serif;
-  font-weight: 800;
-}
-.frac-big {
-  display: inline-flex; align-items: center; gap: 16px;
-  font-size: clamp(16px, 1.6vw, 22px); color: var(--blue);
-}
-.frac {
-  display: inline-flex; flex-direction: column; align-items: center;
-  line-height: 1.1;
-}
-.frac-num { border-bottom: 2px solid currentColor; padding-bottom: 2px; font-size: 1em; }
-.frac-den { padding-top: 2px; font-size: 1em; }
-.k-highlight { color: #c43a1a; font-weight: 900; }
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.reveal.visible{opacity:1;transform:none}
 
-/* ─── QUADRANT GRID ─── */
-.quad-grid { display: grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap: 7px; }
-.q-box {
-  border-radius: 11px; padding: .65rem .85rem;
-  border: 1.5px solid transparent;
-  transition: transform .2s, box-shadow .2s;
-  cursor: pointer;
-  user-select: none;
-  position: relative;
-  overflow: hidden;
+/* Coord canvas */
+.canvas-wrap{display:flex;flex-direction:column;align-items:center;flex-shrink:0}
+.canvas-wrap p{font-size:11px;color:var(--text-muted);margin-top:4px;text-align:center}
+#coord-canvas{border-radius:10px;border:2px solid #c8d8f0;cursor:crosshair;background:#f8fbff;display:block;width:clamp(170px,24vw,240px);height:clamp(170px,24vw,240px);touch-action:manipulation}
+.coord-trainer{display:flex;gap:var(--gap);align-items:flex-start}
+@media(max-width:600px){
+  .coord-trainer{flex-direction:column;align-items:center}
+  #coord-canvas{width:min(230px,80vw)!important;height:min(230px,80vw)!important}
 }
-.q-box:hover { transform: scale(1.03); box-shadow: 0 6px 20px rgba(0,0,0,.1); }
-.q-label { font-weight: 800; font-size: 13px; margin-bottom: 2px; }
-.q-desc  { font-size: 12px; line-height: 1.5; }
-.q1 { background:#e8f7ee; border-color:#6fcf97; } .q1 .q-label{color:#1a5c35;} .q1 .q-desc{color:#2d8a4e;}
-.q2 { background:#fff8e0; border-color:#f4c430; } .q2 .q-label{color:#7a4e00;} .q2 .q-desc{color:#c47a00;}
-.q3 { background:#fde8e2; border-color:#f4896b; } .q3 .q-label{color:#7a1a00;} .q3 .q-desc{color:#c43a1a;}
-.q4 { background:#e6f0ff; border-color:#7eb3f5; } .q4 .q-label{color:#0c3370;} .q4 .q-desc{color:#1a6fc4;}
+.trainer-controls{display:flex;flex-direction:column;gap:.4rem;flex:1;min-width:0}
+.trainer-question{font-size:13px;font-weight:700;color:var(--text);background:var(--blue-light);border-radius:10px;padding:.5rem .8rem}
+.trainer-input-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 
-/* ─── QUADRANT ZOOM OVERLAY ─── */
-.q-overlay {
-  position: fixed; inset: 0; z-index: 1000;
-  display: flex; align-items: center; justify-content: center;
-  background: rgba(9,9,21,0.75);
-  backdrop-filter: blur(8px);
-  opacity: 0; pointer-events: none;
-  transition: opacity 0.25s ease;
-}
-.q-overlay.visible { opacity: 1; pointer-events: all; }
-.q-zoom-card {
-  border-radius: 20px; padding: 1.5rem 2rem;
-  max-width: 380px; width: 90%;
-  transform: scale(0.85);
-  transition: transform 0.3s cubic-bezier(.34,1.56,.64,1);
-  box-shadow: 0 32px 80px rgba(0,0,0,.4);
-}
-.q-overlay.visible .q-zoom-card { transform: scale(1); }
-.q-zoom-title { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800; margin-bottom: .3rem; }
-.q-zoom-sign  { font-size: 1.1rem; font-weight: 700; margin-bottom: .8rem; opacity: .8; }
-.q-examples { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: .6rem; }
-.q-example-point {
-  border-radius: 10px; padding: 8px 12px;
-  text-align: center; font-size: 14px; font-weight: 700;
-  border: 1.5px solid rgba(0,0,0,.1);
-}
-.q-hint { font-size: 12px; margin-top: .8rem; opacity: .7; font-style: italic; text-align: center; }
+/* FIX 1: inputs aceitam sinal negativo - type text, inputmode decimal */
+.coord-input{width:clamp(50px,5vw,68px);border:2px solid #c8d8f0;border-radius:8px;padding:7px;font-family:'Nunito',sans-serif;font-weight:700;text-align:center;color:var(--text);outline:none;transition:border-color .2s;font-size:16px;-webkit-appearance:none;appearance:none}
+.coord-input:focus{border-color:var(--blue)}
 
-/* ─── CHIP ─── */
-.chip { display:inline-block; padding:2px 8px; border-radius:99px; font-weight:700; font-size:13px; }
-.chip-blue  { background:var(--blue-light);   color:var(--blue); }
-.chip-green { background:var(--green-light);  color:var(--green); }
+.check-btn{padding:7px 16px;border-radius:99px;background:var(--blue);color:white;border:none;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Nunito',sans-serif;min-height:44px}
+.check-btn:hover{background:#1558a0;transform:scale(1.05)}
+.check-btn:active{transform:scale(.96)}
+.trainer-feedback{min-height:20px;font-size:13px;font-weight:700;padding:.2rem 0}
+.trainer-score{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
+.score-dot{width:10px;height:10px;border-radius:50%;background:#dde0e8;transition:background .3s}
+.score-dot.hit{background:var(--green)}
+.score-dot.miss{background:var(--coral)}
 
-/* ─── NAVIGATION ─── */
-#nav {
-  position: fixed; bottom: clamp(14px,2.5vh,28px); left: 50%;
-  transform: translateX(-50%);
-  z-index: 200;
-  display: flex; align-items: center; gap: clamp(8px,1vw,14px);
-  background: rgba(255,255,255,0.10);
-  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255,255,255,.22);
-  border-radius: 99px;
-  padding: clamp(6px,.6vw,9px) clamp(12px,1.5vw,20px);
-  box-shadow: 0 8px 32px rgba(0,0,0,.3);
-  bottom: max(14px, env(safe-area-inset-bottom, 14px));
-}
-.nav-btn {
-  background: rgba(255,255,255,.14);
-  border: 1px solid rgba(255,255,255,.28);
-  color: white; border-radius: 99px;
-  padding: clamp(7px,.6vw,10px) clamp(16px,1.6vw,24px);
-  font-size: 15px; font-weight: 800;
-  cursor: pointer; transition: all .2s;
-  font-family: 'Nunito', sans-serif;
-  min-width: 48px; min-height: 44px;
-  display: flex; align-items: center; justify-content: center;
-}
-.nav-btn:hover:not(:disabled) { background: rgba(255,255,255,.28); transform: scale(1.06); }
-.nav-btn:disabled { opacity: .3; cursor: default; }
-.nav-btn:active:not(:disabled) { transform: scale(.96); }
+.robot-path{display:flex;flex-direction:column;gap:5px}
+.robot-step{display:flex;align-items:center;gap:8px;background:var(--gray);border-radius:9px;padding:6px 9px;font-size:12px;color:var(--text);opacity:0;transform:translateX(-18px);transition:all .5s ease}
+.robot-step.show{opacity:1;transform:none}
+.robot-icon{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
 
-#slide-info {
-  font-size: 13px; font-weight: 700; color: white;
-  letter-spacing: .05em; min-width: 50px; text-align: center;
-}
+/* Move trainer */
+.move-trainer{display:flex;flex-direction:column;gap:.7rem}
+.move-display{background:var(--blue-light);border:2px solid var(--blue-mid);border-radius:12px;padding:.65rem 1rem;text-align:center}
+.move-coord-label{font-size:12px;color:var(--text-muted);font-weight:700;margin-bottom:3px}
+.move-coord-value{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;color:var(--blue);transition:transform .25s cubic-bezier(.34,1.56,.64,1),color .3s}
+.move-coord-value.pop{transform:scale(1.25);color:var(--green)}
+.move-history{font-size:11px;color:var(--text-muted);margin-top:3px;min-height:16px}
 
-.dot-row { display: flex; gap: 5px; align-items: center; }
-.dot {
-  width: 7px; height: 7px; border-radius: 99px;
-  background: rgba(255,255,255,.3); cursor: pointer;
-  transition: all .3s; min-width: 7px;
+/* FIX 3: D-pad grid com posicionamento explícito */
+.move-buttons{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  grid-template-rows:auto auto auto auto;
+  gap:6px;width:100%
 }
-.dot.active { width: 20px; background: white; }
+.move-btn{padding:8px 4px;border-radius:10px;border:2px solid;font-size:16px;font-weight:800;cursor:pointer;transition:all .15s;font-family:'Nunito',sans-serif;min-height:46px;display:flex;align-items:center;justify-content:center;flex-direction:column;width:100%}
+.move-btn small{font-size:9px;font-weight:700;display:block;margin-top:1px}
+.move-btn:active{transform:scale(.92)}
+.btn-up   {background:#e8f7ee;border-color:#6fcf97;color:#1a5c35;grid-column:2;grid-row:1}
+.btn-left {background:#fde8e2;border-color:#f4896b;color:#7a1a00;grid-column:1;grid-row:2}
+.btn-right{background:#e8f7ee;border-color:#6fcf97;color:#1a5c35;grid-column:3;grid-row:2}
+.btn-down {background:#fde8e2;border-color:#f4896b;color:#7a1a00;grid-column:2;grid-row:3}
+.btn-reset{background:#ede6ff;border-color:#a78bfa;color:#6b3dc4;font-size:12px;grid-column:1/span 3;grid-row:4;min-height:38px}
 
-/* ─── REVEAL — mais suave e lento ─── */
-.reveal {
-  opacity: 0; transform: translateY(22px);
-  transition: opacity 0.6s ease, transform 0.6s ease;
-}
-.reveal.visible { opacity: 1; transform: none; }
+.move-input-row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+/* FIX 1: move start inputs tambem aceitam negativo */
+.move-start-input{width:58px;border:2px solid #c8d8f0;border-radius:8px;padding:7px;font-family:'Nunito',sans-serif;font-weight:700;text-align:center;color:var(--text);outline:none;transition:border-color .2s;font-size:16px;-webkit-appearance:none;appearance:none}
+.move-start-input:focus{border-color:var(--blue)}
 
-/* ─── COORD CANVAS WRAPPER ─── */
-.canvas-wrap {
-  display: flex; flex-direction: column; align-items: center;
-  flex-shrink: 0;
-}
-.canvas-wrap p { font-size: 11px; color: var(--text-muted); margin-top: 5px; text-align:center; }
+.reduction-table{width:100%;border-collapse:collapse;font-size:11px}
+.reduction-table th{padding:6px 8px;text-align:left;background:var(--blue-light);color:var(--blue);font-weight:700}
+.reduction-table th:first-child{border-radius:7px 0 0 7px}
+.reduction-table th:last-child{border-radius:0 7px 7px 0}
+.reduction-table td{padding:6px 8px;color:var(--text);border-bottom:1px solid #e8e8f0}
+.reduction-table tr:last-child td{border-bottom:none}
+.arrow-cell{color:var(--blue-mid);font-weight:700;text-align:center}
 
-#coord-canvas {
-  border-radius: 10px; border: 2px solid #c8d8f0;
-  cursor: crosshair; background: #f8fbff;
-  display: block;
-  width: clamp(200px, 26vw, 270px);
-  height: clamp(200px, 26vw, 270px);
-  touch-action: manipulation;
-}
+.challenge-card{background:var(--gray);border-radius:var(--radius);padding:clamp(.6rem,.9vw,1rem) clamp(.7rem,1.1vw,1.2rem);border:2px solid transparent;cursor:pointer;transition:all .25s}
+.challenge-card:hover{border-color:var(--blue-mid);background:var(--blue-light)}
+.challenge-card .q-text{font-size:12px;color:var(--text);font-weight:700;margin-bottom:.35rem}
+.challenge-card .options{display:flex;flex-wrap:wrap;gap:4px;margin-top:.35rem}
+.opt-btn{padding:4px 10px;border-radius:99px;border:1.5px solid #c8c8d8;background:white;font-size:11px;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Nunito',sans-serif;color:var(--text);min-height:34px}
+.opt-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-light)}
+.opt-btn.correct{background:var(--green-light);border-color:var(--green);color:var(--green)}
+.opt-btn.wrong{background:var(--coral-light);border-color:var(--coral);color:var(--coral)}
+.feedback{font-size:11px;margin-top:5px;font-weight:700;min-height:16px}
+.feedback.ok{color:var(--green)}
+.feedback.nok{color:var(--coral)}
 
-/* ─── COORD TRAINER ─── */
-.coord-trainer { display: flex; gap: var(--gap); align-items: flex-start; }
-@media (max-width: 600px) { .coord-trainer { flex-direction: column; align-items: center; } }
+.topic-pills{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:.8rem}
+.topic-pill{border-radius:10px;padding:5px 12px;font-size:11px;font-weight:700}
+.hero-emoji{font-size:clamp(2rem,5vw,4rem);margin-bottom:.6rem}
 
-.trainer-controls { display: flex; flex-direction: column; gap: .45rem; flex: 1; min-width: 0; }
-.trainer-question {
-  font-size: 14px; font-weight: 700; color: var(--text);
-  background: var(--blue-light); border-radius: 10px;
-  padding: .65rem .9rem;
-}
-.trainer-input-row { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
-.coord-input {
-  width: clamp(52px,5vw,70px); border: 2px solid #c8d8f0;
-  border-radius: 8px; padding: 7px;
-  font-family: 'Nunito', sans-serif; font-weight: 700;
-  text-align: center; color: var(--text);
-  outline: none; transition: border-color .2s;
-  font-size: max(16px, 15px);
-}
-.coord-input:focus { border-color: var(--blue); }
-.check-btn {
-  padding: 8px 18px; border-radius: 99px;
-  background: var(--blue); color: white;
-  border: none; font-size: 13px; font-weight: 700;
-  cursor: pointer; transition: all .2s;
-  font-family: 'Nunito', sans-serif;
-  min-height: 44px;
-}
-.check-btn:hover { background: #1558a0; transform: scale(1.05); }
-.check-btn:active { transform: scale(.96); }
+#swipe-hint{position:fixed;bottom:72px;left:50%;transform:translateX(-50%);font-size:11px;color:rgba(255,255,255,.35);z-index:50;display:none;animation:bounce 2s ease-in-out infinite;white-space:nowrap}
+@media(pointer:coarse){#swipe-hint{display:block}}
+@keyframes bounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-5px)}}
 
-.trainer-feedback { min-height: 22px; font-size: 13px; font-weight: 700; padding: .2rem 0; }
-.trainer-score { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 2px; }
-.score-dot { width: 10px; height: 10px; border-radius: 50%; background: #dde0e8; transition: background .3s; }
-.score-dot.hit  { background: var(--green); }
-.score-dot.miss { background: var(--coral); }
+.resumo-card{background:var(--gray);border-radius:var(--radius);padding:clamp(.6rem,.9vw,1rem) clamp(.7rem,1.1vw,1.2rem);border:1.5px solid transparent;cursor:pointer;user-select:none;transition:transform .2s,box-shadow .2s,border-color .2s;position:relative}
+.resumo-card:hover{transform:scale(1.02);box-shadow:0 6px 20px rgba(0,0,0,.1)}
+.resumo-card .hold-hint{font-size:10px;color:var(--text-muted);margin-top:4px;font-style:italic}
 
-/* ─── ROBOT ─── */
-.robot-path { display: flex; flex-direction: column; gap: 6px; }
-.robot-step {
-  display: flex; align-items: center; gap: 9px;
-  background: var(--gray); border-radius: 9px;
-  padding: 7px 10px; font-size: 12px; color: var(--text);
-  opacity: 0; transform: translateX(-18px);
-  transition: all .5s ease;
-}
-.robot-step.show { opacity: 1; transform: none; }
-.robot-icon {
-  width: 26px; height: 26px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 13px; flex-shrink: 0;
-}
+text{font-family:'Nunito',sans-serif}
 
-/* ─── MOVEMENT TRAINER (Slide 5) ─── */
-.move-trainer {
-  display: flex; flex-direction: column; gap: .8rem;
-}
-.move-display {
-  background: var(--blue-light); border: 2px solid var(--blue-mid);
-  border-radius: 14px; padding: 1rem 1.4rem;
-  text-align: center;
-}
-.move-coord-label { font-size: 13px; color: var(--text-muted); font-weight: 700; margin-bottom: 4px; }
-.move-coord-value {
-  font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; color: var(--blue);
-  transition: transform 0.25s cubic-bezier(.34,1.56,.64,1), color 0.3s;
-}
-.move-coord-value.pop { transform: scale(1.25); color: var(--green); }
-.move-history { font-size: 12px; color: var(--text-muted); margin-top: 4px; min-height: 18px; }
-.move-buttons {
-  display: grid; grid-template-columns: repeat(3, 1fr);
-  gap: 7px;
-}
-.move-btn {
-  padding: 10px; border-radius: 12px;
-  border: 2px solid; font-size: 18px; font-weight: 800;
-  cursor: pointer; transition: all .15s;
-  font-family: 'Nunito', sans-serif;
-  min-height: 48px; display: flex; align-items: center; justify-content: center;
-  flex-direction: column;
-}
-.move-btn small { font-size: 10px; font-weight: 700; display: block; margin-top: 2px; }
-.move-btn:active { transform: scale(.92); }
-.btn-up    { background:#e8f7ee; border-color:#6fcf97; color:#1a5c35; }
-.btn-down  { background:#fde8e2; border-color:#f4896b; color:#7a1a00; }
-.btn-left  { background:#fde8e2; border-color:#f4896b; color:#7a1a00; }
-.btn-right { background:#e8f7ee; border-color:#6fcf97; color:#1a5c35; }
-.btn-reset { background:#ede6ff; border-color:#a78bfa; color:#6b3dc4; font-size:13px; grid-column: span 3; }
-
-.move-input-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.move-start-input {
-  width: 60px; border: 2px solid #c8d8f0;
-  border-radius: 8px; padding: 7px;
-  font-family: 'Nunito', sans-serif; font-weight: 700;
-  text-align: center; color: var(--text);
-  outline: none; transition: border-color .2s;
-  font-size: max(16px, 14px);
-}
-.move-start-input:focus { border-color: var(--blue); }
-
-/* ─── REDUCTION TABLE ─── */
-.reduction-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-.reduction-table th {
-  padding: 7px 10px; text-align: left;
-  background: var(--blue-light); color: var(--blue);
-  font-weight: 700;
-}
-.reduction-table th:first-child { border-radius: 7px 0 0 7px; }
-.reduction-table th:last-child  { border-radius: 0 7px 7px 0; }
-.reduction-table td { padding: 7px 10px; color: var(--text); border-bottom: 1px solid #e8e8f0; }
-.reduction-table tr:last-child td { border-bottom: none; }
-.arrow-cell { color: var(--blue-mid); font-weight: 700; text-align: center; }
-
-/* ─── QUIZ ─── */
-.challenge-card {
-  background: var(--gray); border-radius: var(--radius);
-  padding: clamp(.75rem,.9vw,1rem) clamp(.85rem,1.1vw,1.2rem);
-  border: 2px solid transparent; cursor: pointer;
-  transition: all .25s;
-}
-.challenge-card:hover { border-color: var(--blue-mid); background: var(--blue-light); }
-.challenge-card .q-text { font-size: 13px; color: var(--text); font-weight: 700; margin-bottom: .4rem; }
-.challenge-card .options { display: flex; flex-wrap: wrap; gap: 5px; margin-top: .4rem; }
-.opt-btn {
-  padding: 5px 12px; border-radius: 99px;
-  border: 1.5px solid #c8c8d8;
-  background: white; font-size: 12px; font-weight: 700;
-  cursor: pointer; transition: all .2s;
-  font-family: 'Nunito', sans-serif; color: var(--text);
-  min-height: 36px;
-}
-.opt-btn:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
-.opt-btn.correct { background: var(--green-light); border-color: var(--green); color: var(--green); }
-.opt-btn.wrong   { background: var(--coral-light); border-color: var(--coral); color: var(--coral); }
-.feedback { font-size: 12px; margin-top: 6px; font-weight: 700; min-height: 18px; }
-.feedback.ok  { color: var(--green); }
-.feedback.nok { color: var(--coral); }
-
-/* ─── SLIDE 0 PILLS ─── */
-.topic-pills { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 1rem; }
-.topic-pill {
-  border-radius: 10px; padding: 6px 14px;
-  font-size: 12px; font-weight: 700;
-}
-
-/* ─── HERO EMOJI ─── */
-.hero-emoji { font-size: clamp(2.5rem,5vw,4rem); margin-bottom: .75rem; }
-
-/* ─── SWIPE INDICATOR ─── */
-#swipe-hint {
-  position: fixed; bottom: 80px; left: 50%;
-  transform: translateX(-50%);
-  font-size: 11px; color: rgba(255,255,255,.35);
-  z-index: 50; display: none;
-  animation: bounce 2s ease-in-out infinite;
-  white-space: nowrap;
-}
-@media (pointer: coarse) { #swipe-hint { display: block; } }
-@keyframes bounce {
-  0%,100% { transform: translateX(-50%) translateY(0); }
-  50%      { transform: translateX(-50%) translateY(-5px); }
-}
-
-/* ─── RESUMÃO CLICK-HOLD CARDS ─── */
-.resumo-card {
-  background: var(--gray); border-radius: var(--radius);
-  padding: clamp(.75rem,.9vw,1.1rem) clamp(.85rem,1.1vw,1.3rem);
-  border: 1.5px solid transparent;
-  cursor: pointer;
-  user-select: none;
-  transition: transform .2s, box-shadow .2s, border-color .2s;
-  position: relative;
-}
-.resumo-card:hover { transform: scale(1.02); box-shadow: 0 6px 20px rgba(0,0,0,.1); }
-.resumo-card .hold-hint {
-  font-size: 10px; color: var(--text-muted); margin-top: 5px;
-  font-style: italic;
-}
-
-/* SVG labels font */
-text { font-family: 'Nunito', sans-serif; }
-
-/* ─── QUADRANT OVERLAY COLORS ─── */
-.q-overlay-1 .q-zoom-card { background:#e8f7ee; }
-.q-overlay-1 .q-zoom-title { color:#1a5c35; }
-.q-overlay-1 .q-zoom-sign  { color:#2d8a4e; }
-.q-overlay-1 .q-example-point { background:#d4f5e2; color:#1a5c35; }
-
-.q-overlay-2 .q-zoom-card { background:#fff8e0; }
-.q-overlay-2 .q-zoom-title { color:#7a4e00; }
-.q-overlay-2 .q-zoom-sign  { color:#c47a00; }
-.q-overlay-2 .q-example-point { background:#fff3cc; color:#7a4e00; }
-
-.q-overlay-3 .q-zoom-card { background:#fde8e2; }
-.q-overlay-3 .q-zoom-title { color:#7a1a00; }
-.q-overlay-3 .q-zoom-sign  { color:#c43a1a; }
-.q-overlay-3 .q-example-point { background:#fbd5cc; color:#7a1a00; }
-
-.q-overlay-4 .q-zoom-card { background:#e6f0ff; }
-.q-overlay-4 .q-zoom-title { color:#0c3370; }
-.q-overlay-4 .q-zoom-sign  { color:#1a6fc4; }
-.q-overlay-4 .q-example-point { background:#d0e4ff; color:#0c3370; }
+.q-overlay-1 .q-zoom-card{background:#e8f7ee}.q-overlay-1 .q-zoom-title{color:#1a5c35}.q-overlay-1 .q-zoom-sign{color:#2d8a4e}.q-overlay-1 .q-example-point{background:#d4f5e2;color:#1a5c35}
+.q-overlay-2 .q-zoom-card{background:#fff8e0}.q-overlay-2 .q-zoom-title{color:#7a4e00}.q-overlay-2 .q-zoom-sign{color:#c47a00}.q-overlay-2 .q-example-point{background:#fff3cc;color:#7a4e00}
+.q-overlay-3 .q-zoom-card{background:#fde8e2}.q-overlay-3 .q-zoom-title{color:#7a1a00}.q-overlay-3 .q-zoom-sign{color:#c43a1a}.q-overlay-3 .q-example-point{background:#fbd5cc;color:#7a1a00}
+.q-overlay-4 .q-zoom-card{background:#e6f0ff}.q-overlay-4 .q-zoom-title{color:#0c3370}.q-overlay-4 .q-zoom-sign{color:#1a6fc4}.q-overlay-4 .q-example-point{background:#d0e4ff;color:#0c3370}
 </style>
 </head>
 <body>
-
 <div id="stars"></div>
 <div id="progress"></div>
-<div id="slide-badge">📐 Plano Cartesiano · 7º Ano</div>
+<div id="slide-badge">Plano Cartesiano - 7 Ano</div>
+<div id="hint"><span class="hint-key">esc</span><span class="hint-key">scroll</span><span style="font-size:11px;color:rgba(255,255,255,.35);">para navegar</span></div>
+<div id="swipe-hint">&larr; deslize para navegar &rarr;</div>
 
-<div id="hint">
-  <span class="hint-key">← →</span>
-  <span class="hint-key">scroll</span>
-  <span style="font-size:11px;color:rgba(255,255,255,.35);">para navegar</span>
-</div>
-
-<div id="swipe-hint">← deslize para navegar →</div>
-
-<!-- QUADRANT OVERLAYS -->
-<div class="q-overlay q-overlay-1" id="qov1">
-  <div class="q-zoom-card">
-    <div class="q-zoom-title">1º Quadrante</div>
-    <div class="q-zoom-sign">(+, +) — x positivo, y positivo</div>
-    <div style="font-size:13px;color:#1a5c35;font-weight:700;">Exemplos de pontos:</div>
-    <div class="q-examples">
-      <div class="q-example-point">A(1, 3)</div>
-      <div class="q-example-point">B(4, 2)</div>
-      <div class="q-example-point">C(2, 5)</div>
-      <div class="q-example-point">D(3, 1)</div>
-    </div>
-    <div class="q-hint">Solte para fechar</div>
-  </div>
-</div>
-<div class="q-overlay q-overlay-2" id="qov2">
-  <div class="q-zoom-card">
-    <div class="q-zoom-title">2º Quadrante</div>
-    <div class="q-zoom-sign">(−, +) — x negativo, y positivo</div>
-    <div style="font-size:13px;color:#7a4e00;font-weight:700;">Exemplos de pontos:</div>
-    <div class="q-examples">
-      <div class="q-example-point">A(−2, 4)</div>
-      <div class="q-example-point">B(−5, 1)</div>
-      <div class="q-example-point">C(−1, 3)</div>
-      <div class="q-example-point">D(−3, 2)</div>
-    </div>
-    <div class="q-hint">Solte para fechar</div>
-  </div>
-</div>
-<div class="q-overlay q-overlay-3" id="qov3">
-  <div class="q-zoom-card">
-    <div class="q-zoom-title">3º Quadrante</div>
-    <div class="q-zoom-sign">(−, −) — x negativo, y negativo</div>
-    <div style="font-size:13px;color:#7a1a00;font-weight:700;">Exemplos de pontos:</div>
-    <div class="q-examples">
-      <div class="q-example-point">A(−3, −2)</div>
-      <div class="q-example-point">B(−1, −4)</div>
-      <div class="q-example-point">C(−5, −1)</div>
-      <div class="q-example-point">D(−2, −3)</div>
-    </div>
-    <div class="q-hint">Solte para fechar</div>
-  </div>
-</div>
-<div class="q-overlay q-overlay-4" id="qov4">
-  <div class="q-zoom-card">
-    <div class="q-zoom-title">4º Quadrante</div>
-    <div class="q-zoom-sign">(+, −) — x positivo, y negativo</div>
-    <div style="font-size:13px;color:#0c3370;font-weight:700;">Exemplos de pontos:</div>
-    <div class="q-examples">
-      <div class="q-example-point">A(2, −3)</div>
-      <div class="q-example-point">B(4, −1)</div>
-      <div class="q-example-point">C(1, −5)</div>
-      <div class="q-example-point">D(3, −2)</div>
-    </div>
-    <div class="q-hint">Solte para fechar</div>
-  </div>
-</div>
-
-<!-- RESUMÃO OVERLAYS -->
-<div class="q-overlay" id="rov-parordenado" style="">
-  <div class="q-zoom-card" style="background:#dbeeff;">
-    <div class="q-zoom-title" style="color:var(--blue);">📍 Par Ordenado</div>
-    <div style="font-size:13px;color:var(--blue);font-weight:700;margin-bottom:.5rem;">P(x, y) — a ordem sempre importa!</div>
-    <div style="font-size:12px;color:#1a4f8c;line-height:1.8;">
-      ✅ x = abscissa (horizontal, lido primeiro)<br>
-      ✅ y = ordenada (vertical, lido depois)<br>
-      ✅ P(2, 5) ≠ P(5, 2) — são pontos diferentes!<br>
-      ✅ P(0, 0) = origem O (cruzamento dos eixos)<br><br>
-      <strong>Macete:</strong> entre pelo corredor (x), sobe pelo elevador (y)!
-    </div>
-    <div class="q-hint">Solte para fechar</div>
-  </div>
-</div>
-<div class="q-overlay" id="rov-quadrantes" style="">
-  <div class="q-zoom-card" style="background:#fff3cc;">
-    <div class="q-zoom-title" style="color:var(--amber);">🗺️ Quadrantes</div>
-    <div style="font-size:12px;color:#7a4e00;line-height:1.9;">
-      🟢 1°: (+, +) → x e y positivos<br>
-      🟡 2°: (−, +) → x negativo, y positivo<br>
-      🔴 3°: (−, −) → x e y negativos<br>
-      🔵 4°: (+, −) → x positivo, y negativo<br><br>
-      ⚠️ Ponto <strong>no eixo</strong> (x=0 ou y=0) <strong>não</strong> tem quadrante!<br>
-      🔄 Gire anti-horário: 1°→ 2°→ 3°→ 4°
-    </div>
-    <div class="q-hint">Solte para fechar</div>
-  </div>
-</div>
-<div class="q-overlay" id="rov-movimentacao" style="">
-  <div class="q-zoom-card" style="background:#e8f7ee;">
-    <div class="q-zoom-title" style="color:var(--green);">🤖 Movimentação</div>
-    <div style="font-size:12px;color:#1a5c35;line-height:1.9;">
-      ➡️ Direita: soma em x &nbsp;(+x)<br>
-      ⬅️ Esquerda: subtrai de x &nbsp;(−x)<br>
-      ⬆️ Cima: soma em y &nbsp;(+y)<br>
-      ⬇️ Baixo: subtrai de y &nbsp;(−y)<br><br>
-      <strong>Exemplo:</strong> De (2,3), 3 direita e 2 baixo:<br>
-      x: 2+3=5 · y: 3−2=1 → chega em (5,1)
-    </div>
-    <div class="q-hint">Solte para fechar</div>
-  </div>
-</div>
-<div class="q-overlay" id="rov-reducao" style="">
-  <div class="q-zoom-card" style="background:#ede6ff;">
-    <div class="q-zoom-title" style="color:var(--purple);">🔬 Redução</div>
-    <div style="font-size:12px;color:#6b3dc4;line-height:1.9;">
-      Divide as <strong>duas</strong> coordenadas pelo mesmo k.<br>
-      P(x, y) ÷ k = P(x/k, y/k)<br><br>
-      ✅ O sinal <strong>não muda!</strong><br>
-      ✅ Resultado não-inteiro → escreva como fração<br><br>
-      <strong>Exemplo k=3:</strong><br>
-      A(9, −6) → A(9/3, −6/3) = A(3, −2)
-    </div>
-    <div class="q-hint">Solte para fechar</div>
-  </div>
-</div>
-<div class="q-overlay" id="rov-macetes" style="">
-  <div class="q-zoom-card" style="background:#fde8e2;">
-    <div class="q-zoom-title" style="color:var(--coral);">🧠 Macetes de Ouro</div>
-    <div style="font-size:12px;color:#7a1a00;line-height:1.9;">
-      ✅ Primeiro x, depois y (sempre!)<br>
-      ✅ Direita / Cima = soma (+)<br>
-      ✅ Esquerda / Baixo = subtrai (−)<br>
-      ✅ Ponto no eixo = sem quadrante<br>
-      ✅ Redução: divide os dois, sinal mantém<br>
-      ✅ Anti-horário: 1°, 2°, 3°, 4°<br>
-      ✅ Origem O = (0, 0)
-    </div>
-    <div class="q-hint">Solte para fechar</div>
-  </div>
-</div>
+<!-- OVERLAYS -->
+<div class="q-overlay q-overlay-1" id="qov1"><div class="q-zoom-card"><div class="q-zoom-title">1&ordm; Quadrante</div><div class="q-zoom-sign">(+, +) x positivo, y positivo</div><div style="font-size:13px;color:#1a5c35;font-weight:700;">Exemplos:</div><div class="q-examples"><div class="q-example-point">A(1, 3)</div><div class="q-example-point">B(4, 2)</div><div class="q-example-point">C(2, 5)</div><div class="q-example-point">D(3, 1)</div></div><div class="q-hint">Solte para fechar</div></div></div>
+<div class="q-overlay q-overlay-2" id="qov2"><div class="q-zoom-card"><div class="q-zoom-title">2&ordm; Quadrante</div><div class="q-zoom-sign">(&minus;, +) x negativo, y positivo</div><div style="font-size:13px;color:#7a4e00;font-weight:700;">Exemplos:</div><div class="q-examples"><div class="q-example-point">A(&minus;2, 4)</div><div class="q-example-point">B(&minus;5, 1)</div><div class="q-example-point">C(&minus;1, 3)</div><div class="q-example-point">D(&minus;3, 2)</div></div><div class="q-hint">Solte para fechar</div></div></div>
+<div class="q-overlay q-overlay-3" id="qov3"><div class="q-zoom-card"><div class="q-zoom-title">3&ordm; Quadrante</div><div class="q-zoom-sign">(&minus;, &minus;) x negativo, y negativo</div><div style="font-size:13px;color:#7a1a00;font-weight:700;">Exemplos:</div><div class="q-examples"><div class="q-example-point">A(&minus;3, &minus;2)</div><div class="q-example-point">B(&minus;1, &minus;4)</div><div class="q-example-point">C(&minus;5, &minus;1)</div><div class="q-example-point">D(&minus;2, &minus;3)</div></div><div class="q-hint">Solte para fechar</div></div></div>
+<div class="q-overlay q-overlay-4" id="qov4"><div class="q-zoom-card"><div class="q-zoom-title">4&ordm; Quadrante</div><div class="q-zoom-sign">(+, &minus;) x positivo, y negativo</div><div style="font-size:13px;color:#0c3370;font-weight:700;">Exemplos:</div><div class="q-examples"><div class="q-example-point">A(2, &minus;3)</div><div class="q-example-point">B(4, &minus;1)</div><div class="q-example-point">C(1, &minus;5)</div><div class="q-example-point">D(3, &minus;2)</div></div><div class="q-hint">Solte para fechar</div></div></div>
+<div class="q-overlay" id="rov-parordenado"><div class="q-zoom-card" style="background:#dbeeff;"><div class="q-zoom-title" style="color:var(--blue);">Par Ordenado</div><div style="font-size:12px;color:#1a4f8c;line-height:1.8;">P(x, y) a ordem sempre importa!<br>x = abscissa (horizontal, primeiro)<br>y = ordenada (vertical, depois)<br>P(2,5) diferente de P(5,2)!<br>P(0,0) = origem O<br><strong>Macete:</strong> corredor (x), elevador (y)!</div><div class="q-hint">Solte para fechar</div></div></div>
+<div class="q-overlay" id="rov-quadrantes"><div class="q-zoom-card" style="background:#fff3cc;"><div class="q-zoom-title" style="color:var(--amber);">Quadrantes</div><div style="font-size:12px;color:#7a4e00;line-height:1.9;">1&deg;: (+,+) x e y positivos<br>2&deg;: (&minus;,+) x neg, y pos<br>3&deg;: (&minus;,&minus;) x e y negativos<br>4&deg;: (+,&minus;) x pos, y neg<br>Ponto no eixo = sem quadrante!<br>Gire anti-horario: 1,2,3,4</div><div class="q-hint">Solte para fechar</div></div></div>
+<div class="q-overlay" id="rov-movimentacao"><div class="q-zoom-card" style="background:#e8f7ee;"><div class="q-zoom-title" style="color:var(--green);">Movimentacao</div><div style="font-size:12px;color:#1a5c35;line-height:1.9;">Direita: +x | Esquerda: -x<br>Cima: +y | Baixo: -y<br><strong>Ex:</strong> De (2,3), 3 dir e 2 baixo:<br>x: 2+3=5, y: 3-2=1 => (5,1)</div><div class="q-hint">Solte para fechar</div></div></div>
+<div class="q-overlay" id="rov-reducao"><div class="q-zoom-card" style="background:#ede6ff;"><div class="q-zoom-title" style="color:var(--purple);">Reducao</div><div style="font-size:12px;color:#6b3dc4;line-height:1.9;">Divide as DUAS coordenadas por k.<br>P(x,y) / k = P(x/k, y/k)<br>O sinal NAO muda!<br><strong>Ex k=3:</strong> A(9,-6) => A(3,-2)</div><div class="q-hint">Solte para fechar</div></div></div>
+<div class="q-overlay" id="rov-macetes"><div class="q-zoom-card" style="background:#fde8e2;"><div class="q-zoom-title" style="color:var(--coral);">Macetes de Ouro</div><div style="font-size:12px;color:#7a1a00;line-height:1.9;">Primeiro x, depois y (sempre!)<br>Direita/Cima = soma (+)<br>Esquerda/Baixo = subtrai (-)<br>Ponto no eixo = sem quadrante<br>Reducao: divide os dois, sinal mantem<br>Anti-horario: 1, 2, 3, 4<br>Origem O = (0,0)</div><div class="q-hint">Solte para fechar</div></div></div>
 
 <div id="slides-outer">
 
-  <!-- ══════════════════════════ SLIDE 0 · CAPA ══════════════════════════ -->
-  <div class="slide active" id="s0">
-    <div class="card" style="--card-accent:linear-gradient(90deg,#1a6fc4,#6b3dc4);text-align:center;">
-      <div class="hero-emoji">📐</div>
-      <div class="slide-tag" style="justify-content:center;--tag-bg:#ede6ff;--tag-color:#6b3dc4;">Revisão · Simulado Trimestral</div>
-      <div class="slide-title" style="font-size:clamp(1.6rem,3vw,2.8rem);">Plano Cartesiano</div>
-      <div style="font-size:1rem;font-weight:600;color:var(--text-muted);margin-bottom:1rem;">Coordenadas e Par Ordenado · 7º Ano</div>
-      <p style="font-size:.95rem;color:var(--text-muted);max-width:500px;margin:0 auto 1rem;line-height:1.7;">
-        Revise os conceitos que vão cair no simulado. Use as setas, scroll ou os botões abaixo para navegar.
-      </p>
-      <div class="topic-pills">
-        <div class="topic-pill" style="background:var(--blue-light);color:var(--blue);">🗺️ Quadrantes</div>
-        <div class="topic-pill" style="background:var(--green-light);color:var(--green);">📍 Par Ordenado</div>
-        <div class="topic-pill" style="background:var(--amber-light);color:var(--amber);">🤖 Movimentação</div>
-        <div class="topic-pill" style="background:var(--purple-light);color:var(--purple);">🔬 Redução</div>
-        <div class="topic-pill" style="background:var(--coral-light);color:var(--coral);">⚡ Desafie-se!</div>
-      </div>
-    </div>
-  </div>
+<!-- S0 CAPA -->
+<div class="slide active" id="s0">
+<div class="card" style="--card-accent:linear-gradient(90deg,#1a6fc4,#6b3dc4);text-align:center;">
+<div class="hero-emoji">&#x1F4D0;</div>
+<div class="slide-tag" style="justify-content:center;--tag-bg:#ede6ff;--tag-color:#6b3dc4;">Revisao - Simulado Trimestral</div>
+<div class="slide-title" style="font-size:clamp(1.4rem,3vw,2.8rem);">Plano Cartesiano</div>
+<div style="font-size:.9rem;font-weight:600;color:var(--text-muted);margin-bottom:.8rem;">Coordenadas e Par Ordenado &middot; 7&ordm; Ano</div>
+<p style="font-size:.85rem;color:var(--text-muted);max-width:500px;margin:0 auto .8rem;line-height:1.7;">Revise os conceitos que vao cair no simulado. Use as setas ou deslize para navegar.</p>
+<div class="topic-pills">
+<div class="topic-pill" style="background:var(--blue-light);color:var(--blue);">Quadrantes</div>
+<div class="topic-pill" style="background:var(--green-light);color:var(--green);">Par Ordenado</div>
+<div class="topic-pill" style="background:var(--amber-light);color:var(--amber);">Movimentacao</div>
+<div class="topic-pill" style="background:var(--purple-light);color:var(--purple);">Reducao</div>
+<div class="topic-pill" style="background:var(--coral-light);color:var(--coral);">Desafie-se!</div>
+</div>
+</div>
+</div>
 
-  <!-- ══════════════════════════ SLIDE 1 · CONCEITO BASE ══════════════════════════ -->
-  <div class="slide" id="s1">
-    <div class="card" style="--card-accent:linear-gradient(90deg,#1a6fc4,#4a9eed);">
-      <div class="slide-tag" style="--tag-bg:#dbeeff;--tag-color:#1a4f8c;">🗺️ Conceito Base</div>
-      <div class="slide-title">O que é o Plano Cartesiano?</div>
-      <div class="two-col">
-        <div>
-          <div class="step-list">
-            <div class="step-item reveal">
-              <div class="step-num">1</div>
-              <div class="step-text">Formado por <strong>duas retas perpendiculares</strong> que se cruzam na <span class="chip chip-blue">Origem O</span></div>
-            </div>
-            <div class="step-item reveal" style="transition-delay:.15s">
-              <div class="step-num">2</div>
-              <div class="step-text">Reta <strong>horizontal</strong> → <span class="chip chip-blue">Eixo X</span> (abscissas)</div>
-            </div>
-            <div class="step-item reveal" style="transition-delay:.3s">
-              <div class="step-num">3</div>
-              <div class="step-text">Reta <strong>vertical</strong> → <span class="chip chip-blue">Eixo Y</span> (ordenadas)</div>
-            </div>
-            <div class="step-item reveal" style="transition-delay:.45s">
-              <div class="step-num">4</div>
-              <div class="step-text">Todo ponto tem um endereço: <span class="chip chip-blue">P(x, y)</span></div>
-            </div>
-          </div>
-          <div class="tip-box reveal" style="transition-delay:.6s">
-            <strong>🧠 Macete:</strong> Pense num prédio — entre pelo corredor (eixo X) e suba o elevador (eixo Y). <strong>Primeiro o corredor, depois o elevador!</strong>
-          </div>
-        </div>
-        <div style="display:flex;align-items:center;justify-content:center;">
-          <svg viewBox="0 0 240 230" style="width:clamp(160px,20vw,240px);height:auto;">
-            <g stroke="#e0e8f5" stroke-width=".5">
-              <line x1="40" y1="30" x2="40" y2="200"/><line x1="80" y1="30" x2="80" y2="200"/>
-              <line x1="160" y1="30" x2="160" y2="200"/><line x1="200" y1="30" x2="200" y2="200"/>
-              <line x1="20" y1="70" x2="220" y2="70"/><line x1="20" y1="110" x2="220" y2="110"/>
-              <line x1="20" y1="150" x2="220" y2="150"/><line x1="20" y1="190" x2="220" y2="190"/>
-            </g>
-            <line x1="20" y1="120" x2="220" y2="120" stroke="#1a6fc4" stroke-width="2"/>
-            <polygon points="220,120 212,115 212,125" fill="#1a6fc4"/>
-            <line x1="120" y1="210" x2="120" y2="20" stroke="#1a6fc4" stroke-width="2"/>
-            <polygon points="120,20 115,29 125,29" fill="#1a6fc4"/>
-            <text x="224" y="124" font-size="13" fill="#1a6fc4" font-weight="bold">x</text>
-            <text x="124" y="17" font-size="13" fill="#1a6fc4" font-weight="bold">y</text>
-            <g font-size="10" fill="#888" text-anchor="middle">
-              <line x1="160" y1="116" x2="160" y2="124" stroke="#888" stroke-width="1"/><text x="160" y="134">1</text>
-              <line x1="200" y1="116" x2="200" y2="124" stroke="#888" stroke-width="1"/><text x="200" y="134">2</text>
-              <line x1="80"  y1="116" x2="80"  y2="124" stroke="#888" stroke-width="1"/><text x="80"  y="134">-1</text>
-              <line x1="40"  y1="116" x2="40"  y2="124" stroke="#888" stroke-width="1"/><text x="40"  y="134">-2</text>
-              <line x1="116" y1="80"  x2="124" y2="80"  stroke="#888" stroke-width="1"/><text x="108" y="84">2</text>
-              <line x1="116" y1="160" x2="124" y2="160" stroke="#888" stroke-width="1"/><text x="108" y="164">-1</text>
-            </g>
-            <text x="126" y="134" font-size="10" fill="#888">O</text>
-            <line x1="200" y1="120" x2="200" y2="80" stroke="#e24b4a" stroke-width="1.2" stroke-dasharray="4,2"/>
-            <line x1="120" y1="80" x2="200" y2="80" stroke="#e24b4a" stroke-width="1.2" stroke-dasharray="4,2"/>
-            <circle cx="200" cy="80" r="5" fill="#e24b4a" stroke="white" stroke-width="1.5"/>
-            <text x="206" y="76" font-size="12" fill="#e24b4a" font-weight="bold">A(2, 2)</text>
-            <line x1="80" y1="120" x2="80" y2="160" stroke="#1e8a45" stroke-width="1.2" stroke-dasharray="4,2"/>
-            <line x1="120" y1="160" x2="80" y2="160" stroke="#1e8a45" stroke-width="1.2" stroke-dasharray="4,2"/>
-            <circle cx="80" cy="160" r="5" fill="#1e8a45" stroke="white" stroke-width="1.5"/>
-            <text x="16" y="175" font-size="12" fill="#1e8a45" font-weight="bold">B(-1,-1)</text>
-          </svg>
-        </div>
-      </div>
-    </div>
-  </div>
+<!-- S1 CONCEITO -->
+<div class="slide" id="s1">
+<div class="card" style="--card-accent:linear-gradient(90deg,#1a6fc4,#4a9eed);">
+<div class="slide-tag" style="--tag-bg:#dbeeff;--tag-color:#1a4f8c;">Conceito Base</div>
+<div class="slide-title">O que &eacute; o Plano Cartesiano?</div>
+<div class="two-col">
+<div>
+<div class="step-list">
+<div class="step-item reveal"><div class="step-num">1</div><div class="step-text">Formado por <strong>duas retas perpendiculares</strong> que se cruzam na <span class="chip chip-blue">Origem O</span></div></div>
+<div class="step-item reveal" style="transition-delay:.15s"><div class="step-num">2</div><div class="step-text">Reta <strong>horizontal</strong> &rarr; <span class="chip chip-blue">Eixo X</span> (abscissas)</div></div>
+<div class="step-item reveal" style="transition-delay:.3s"><div class="step-num">3</div><div class="step-text">Reta <strong>vertical</strong> &rarr; <span class="chip chip-blue">Eixo Y</span> (ordenadas)</div></div>
+<div class="step-item reveal" style="transition-delay:.45s"><div class="step-num">4</div><div class="step-text">Todo ponto tem um endere&ccedil;o: <span class="chip chip-blue">P(x, y)</span></div></div>
+</div>
+<div class="tip-box reveal" style="transition-delay:.6s"><strong>Macete:</strong> Pense num pr&eacute;dio &mdash; entre pelo corredor (eixo X) e suba o elevador (eixo Y). <strong>Primeiro o corredor, depois o elevador!</strong></div>
+</div>
+<div style="display:flex;align-items:center;justify-content:center;">
+<svg viewBox="0 0 240 230" style="width:clamp(130px,20vw,230px);height:auto;">
+<g stroke="#e0e8f5" stroke-width=".5"><line x1="40" y1="30" x2="40" y2="200"/><line x1="80" y1="30" x2="80" y2="200"/><line x1="160" y1="30" x2="160" y2="200"/><line x1="200" y1="30" x2="200" y2="200"/><line x1="20" y1="70" x2="220" y2="70"/><line x1="20" y1="110" x2="220" y2="110"/><line x1="20" y1="150" x2="220" y2="150"/><line x1="20" y1="190" x2="220" y2="190"/></g>
+<line x1="20" y1="120" x2="220" y2="120" stroke="#1a6fc4" stroke-width="2"/>
+<polygon points="220,120 212,115 212,125" fill="#1a6fc4"/>
+<line x1="120" y1="210" x2="120" y2="20" stroke="#1a6fc4" stroke-width="2"/>
+<polygon points="120,20 115,29 125,29" fill="#1a6fc4"/>
+<text x="224" y="124" font-size="13" fill="#1a6fc4" font-weight="bold">x</text>
+<text x="124" y="17" font-size="13" fill="#1a6fc4" font-weight="bold">y</text>
+<g font-size="10" fill="#888" text-anchor="middle">
+<line x1="160" y1="116" x2="160" y2="124" stroke="#888" stroke-width="1"/><text x="160" y="134">1</text>
+<line x1="200" y1="116" x2="200" y2="124" stroke="#888" stroke-width="1"/><text x="200" y="134">2</text>
+<line x1="80" y1="116" x2="80" y2="124" stroke="#888" stroke-width="1"/><text x="80" y="134">-1</text>
+<line x1="40" y1="116" x2="40" y2="124" stroke="#888" stroke-width="1"/><text x="40" y="134">-2</text>
+<line x1="116" y1="80" x2="124" y2="80" stroke="#888" stroke-width="1"/><text x="108" y="84">2</text>
+<line x1="116" y1="160" x2="124" y2="160" stroke="#888" stroke-width="1"/><text x="108" y="164">-1</text>
+</g>
+<text x="126" y="134" font-size="10" fill="#888">O</text>
+<line x1="200" y1="120" x2="200" y2="80" stroke="#e24b4a" stroke-width="1.2" stroke-dasharray="4,2"/>
+<line x1="120" y1="80" x2="200" y2="80" stroke="#e24b4a" stroke-width="1.2" stroke-dasharray="4,2"/>
+<circle cx="200" cy="80" r="5" fill="#e24b4a" stroke="white" stroke-width="1.5"/>
+<text x="206" y="76" font-size="12" fill="#e24b4a" font-weight="bold">A(2, 2)</text>
+<line x1="80" y1="120" x2="80" y2="160" stroke="#1e8a45" stroke-width="1.2" stroke-dasharray="4,2"/>
+<line x1="120" y1="160" x2="80" y2="160" stroke="#1e8a45" stroke-width="1.2" stroke-dasharray="4,2"/>
+<circle cx="80" cy="160" r="5" fill="#1e8a45" stroke="white" stroke-width="1.5"/>
+<text x="16" y="175" font-size="12" fill="#1e8a45" font-weight="bold">B(-1,-1)</text>
+</svg>
+</div>
+</div>
+</div>
+</div>
 
-  <!-- ══════════════════════════ SLIDE 2 · QUADRANTES ══════════════════════════ -->
-  <div class="slide" id="s2">
-    <div class="card" style="--card-accent:linear-gradient(90deg,#c47a00,#f4c430);">
-      <div class="slide-tag" style="--tag-bg:#fff3cc;--tag-color:#7a4e00;">🗺️ Quadrantes</div>
-      <div class="slide-title">Os 4 Quadrantes do Plano</div>
-      <div class="two-col">
-        <div>
-          <div style="font-size:12px;color:var(--text-muted);margin-bottom:7px;font-weight:700;">💡 Clique e segure um quadrante para ver exemplos!</div>
-          <div class="quad-grid">
-            <div class="q-box q2 reveal" data-qov="2"><div class="q-label">2º Quadrante</div><div class="q-desc">x <strong>negativo</strong><br>y <strong>positivo</strong><br><em>(−, +)</em></div></div>
-            <div class="q-box q1 reveal" style="transition-delay:.15s" data-qov="1"><div class="q-label">1º Quadrante</div><div class="q-desc">x <strong>positivo</strong><br>y <strong>positivo</strong><br><em>(+, +)</em></div></div>
-            <div class="q-box q3 reveal" style="transition-delay:.3s" data-qov="3"><div class="q-label">3º Quadrante</div><div class="q-desc">x <strong>negativo</strong><br>y <strong>negativo</strong><br><em>(−, −)</em></div></div>
-            <div class="q-box q4 reveal" style="transition-delay:.45s" data-qov="4"><div class="q-label">4º Quadrante</div><div class="q-desc">x <strong>positivo</strong><br>y <strong>negativo</strong><br><em>(+, −)</em></div></div>
-          </div>
-          <div class="warn-box reveal" style="transition-delay:.6s">
-            <strong>⚠️ Atenção:</strong> Pontos <strong>nos eixos</strong> (x=0 ou y=0) <strong>não</strong> pertencem a nenhum quadrante!
-          </div>
-          <div class="tip-box reveal" style="transition-delay:.75s">
-            <strong>🧠 Macete:</strong> Comece no canto superior direito (1º) e gire no sentido <strong>anti-horário</strong>!
-          </div>
-        </div>
-        <div style="display:flex;align-items:center;justify-content:center;">
-          <svg viewBox="0 0 220 220" style="width:clamp(160px,20vw,220px);height:auto;">
-            <rect x="10" y="10" width="100" height="100" fill="#fff8e0" rx="4"/>
-            <rect x="110" y="10" width="100" height="100" fill="#e8f7ee" rx="4"/>
-            <rect x="10" y="110" width="100" height="100" fill="#fde8e2" rx="4"/>
-            <rect x="110" y="110" width="100" height="100" fill="#e6f0ff" rx="4"/>
-            <line x1="10" y1="110" x2="210" y2="110" stroke="#0f172a" stroke-width="2"/>
-            <line x1="110" y1="10" x2="110" y2="210" stroke="#0f172a" stroke-width="2"/>
-            <polygon points="210,110 202,105 202,115" fill="#0f172a"/>
-            <polygon points="110,10 105,19 115,19" fill="#0f172a"/>
-            <text x="213" y="114" font-size="12" fill="#0f172a" font-weight="bold">x</text>
-            <text x="113" y="9" font-size="12" fill="#0f172a" font-weight="bold">y</text>
-            <text x="113" y="123" font-size="10" fill="#888">O</text>
-            <text x="57" y="60" font-size="17" fill="#7a4e00" font-weight="bold" text-anchor="middle">2°</text>
-            <text x="57" y="76" font-size="11" fill="#c47a00" text-anchor="middle">(−, +)</text>
-            <text x="158" y="60" font-size="17" fill="#1a5c35" font-weight="bold" text-anchor="middle">1°</text>
-            <text x="158" y="76" font-size="11" fill="#2d8a4e" text-anchor="middle">(+, +)</text>
-            <text x="57" y="160" font-size="17" fill="#7a1a00" font-weight="bold" text-anchor="middle">3°</text>
-            <text x="57" y="176" font-size="11" fill="#c43a1a" text-anchor="middle">(−, −)</text>
-            <text x="158" y="160" font-size="17" fill="#0c3370" font-weight="bold" text-anchor="middle">4°</text>
-            <text x="158" y="176" font-size="11" fill="#1a6fc4" text-anchor="middle">(+, −)</text>
-          </svg>
-        </div>
-      </div>
-    </div>
-  </div>
+<!-- S2 QUADRANTES -->
+<div class="slide" id="s2">
+<div class="card" style="--card-accent:linear-gradient(90deg,#c47a00,#f4c430);">
+<div class="slide-tag" style="--tag-bg:#fff3cc;--tag-color:#7a4e00;">Quadrantes</div>
+<div class="slide-title">Os 4 Quadrantes do Plano</div>
+<div class="two-col">
+<div>
+<div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;font-weight:700;">Clique e segure para ver exemplos!</div>
+<div class="quad-grid">
+<div class="q-box q2 reveal" data-qov="2"><div class="q-label">2&ordm; Quadrante</div><div class="q-desc">x <strong>negativo</strong><br>y <strong>positivo</strong><br><em>(&minus;, +)</em></div></div>
+<div class="q-box q1 reveal" style="transition-delay:.15s" data-qov="1"><div class="q-label">1&ordm; Quadrante</div><div class="q-desc">x <strong>positivo</strong><br>y <strong>positivo</strong><br><em>(+, +)</em></div></div>
+<div class="q-box q3 reveal" style="transition-delay:.3s" data-qov="3"><div class="q-label">3&ordm; Quadrante</div><div class="q-desc">x <strong>negativo</strong><br>y <strong>negativo</strong><br><em>(&minus;, &minus;)</em></div></div>
+<div class="q-box q4 reveal" style="transition-delay:.45s" data-qov="4"><div class="q-label">4&ordm; Quadrante</div><div class="q-desc">x <strong>positivo</strong><br>y <strong>negativo</strong><br><em>(+, &minus;)</em></div></div>
+</div>
+<div class="warn-box reveal" style="transition-delay:.6s"><strong>Atencao:</strong> Pontos <strong>nos eixos</strong> (x=0 ou y=0) <strong>nao</strong> pertencem a nenhum quadrante!</div>
+<div class="tip-box reveal" style="transition-delay:.75s"><strong>Macete:</strong> Comece no canto superior direito (1&ordm;) e gire no sentido <strong>anti-horario</strong>!</div>
+</div>
+<div style="display:flex;align-items:center;justify-content:center;">
+<svg viewBox="0 0 220 220" style="width:clamp(130px,20vw,210px);height:auto;">
+<rect x="10" y="10" width="100" height="100" fill="#fff8e0" rx="4"/>
+<rect x="110" y="10" width="100" height="100" fill="#e8f7ee" rx="4"/>
+<rect x="10" y="110" width="100" height="100" fill="#fde8e2" rx="4"/>
+<rect x="110" y="110" width="100" height="100" fill="#e6f0ff" rx="4"/>
+<line x1="10" y1="110" x2="210" y2="110" stroke="#0f172a" stroke-width="2"/>
+<line x1="110" y1="10" x2="110" y2="210" stroke="#0f172a" stroke-width="2"/>
+<polygon points="210,110 202,105 202,115" fill="#0f172a"/>
+<polygon points="110,10 105,19 115,19" fill="#0f172a"/>
+<text x="213" y="114" font-size="12" fill="#0f172a" font-weight="bold">x</text>
+<text x="113" y="9" font-size="12" fill="#0f172a" font-weight="bold">y</text>
+<text x="113" y="123" font-size="10" fill="#888">O</text>
+<text x="57" y="60" font-size="17" fill="#7a4e00" font-weight="bold" text-anchor="middle">2&deg;</text>
+<text x="57" y="76" font-size="11" fill="#c47a00" text-anchor="middle">(&minus;, +)</text>
+<text x="158" y="60" font-size="17" fill="#1a5c35" font-weight="bold" text-anchor="middle">1&deg;</text>
+<text x="158" y="76" font-size="11" fill="#2d8a4e" text-anchor="middle">(+, +)</text>
+<text x="57" y="160" font-size="17" fill="#7a1a00" font-weight="bold" text-anchor="middle">3&deg;</text>
+<text x="57" y="176" font-size="11" fill="#c43a1a" text-anchor="middle">(&minus;, &minus;)</text>
+<text x="158" y="160" font-size="17" fill="#0c3370" font-weight="bold" text-anchor="middle">4&deg;</text>
+<text x="158" y="176" font-size="11" fill="#1a6fc4" text-anchor="middle">(+, &minus;)</text>
+</svg>
+</div>
+</div>
+</div>
+</div>
 
-  <!-- ══════════════════════════ SLIDE 3 · PAR ORDENADO ══════════════════════════ -->
-  <div class="slide" id="s3">
-    <div class="card" style="--card-accent:linear-gradient(90deg,#1e8a45,#6fcf97);">
-      <div class="slide-tag" style="--tag-bg:#d4f5e2;--tag-color:#1a5c35;">📍 Par Ordenado</div>
-      <div class="slide-title">Como ler as coordenadas de um ponto?</div>
-      <div class="coord-trainer">
-        <div class="canvas-wrap">
-          <canvas id="coord-canvas" width="270" height="270"></canvas>
-          <p>Toque no gráfico para novo ponto!</p>
-        </div>
-        <div class="trainer-controls">
-          <div class="trainer-question" id="trainer-q">Qual é o par ordenado do ponto <strong>A</strong>?</div>
-          <div class="trainer-input-row">
-            <span style="font-weight:800;font-size:15px;">A(</span>
-            <input class="coord-input" id="input-x" placeholder="x" type="number" inputmode="numeric"/>
-            <span style="font-weight:800;font-size:15px;">,</span>
-            <input class="coord-input" id="input-y" placeholder="y" type="number" inputmode="numeric"/>
-            <span style="font-weight:800;font-size:15px;">)</span>
-            <button class="check-btn" id="check-coord-btn">Verificar</button>
-          </div>
-          <div class="trainer-feedback" id="trainer-feedback"></div>
-          <div style="font-size:12px;color:var(--text-muted);margin-top:.4rem;font-weight:700;">Acertos:</div>
-          <div class="trainer-score" id="trainer-score"></div>
-          <div class="tip-box" style="margin-top:.6rem;">
-            <strong>📌 Lembre-se:</strong><br>
-            1. Linha vertical até eixo X → valor de <strong>x</strong><br>
-            2. Linha horizontal até eixo Y → valor de <strong>y</strong><br>
-            3. Escreva P(<strong>x</strong>, <strong>y</strong>) — x SEMPRE primeiro!
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+<!-- S3 PAR ORDENADO -->
+<div class="slide" id="s3">
+<div class="card" style="--card-accent:linear-gradient(90deg,#1e8a45,#6fcf97);">
+<div class="slide-tag" style="--tag-bg:#d4f5e2;--tag-color:#1a5c35;">Par Ordenado</div>
+<div class="slide-title">Como ler as coordenadas de um ponto?</div>
+<div class="coord-trainer">
+<div class="canvas-wrap">
+<canvas id="coord-canvas" width="240" height="240"></canvas>
+<p>Toque no grafico para novo ponto!</p>
+</div>
+<div class="trainer-controls">
+<div class="trainer-question" id="trainer-q">Qual e o par ordenado do ponto <strong>A</strong>?</div>
+<div class="trainer-input-row">
+<span style="font-weight:800;font-size:14px;">A(</span>
+<input class="coord-input" id="input-x" placeholder="x" type="text" inputmode="decimal"/>
+<span style="font-weight:800;font-size:14px;">,</span>
+<input class="coord-input" id="input-y" placeholder="y" type="text" inputmode="decimal"/>
+<span style="font-weight:800;font-size:14px;">)</span>
+<button class="check-btn" id="check-coord-btn">Verificar</button>
+</div>
+<div class="trainer-feedback" id="trainer-feedback"></div>
+<div style="font-size:11px;color:var(--text-muted);margin-top:.3rem;font-weight:700;">Acertos:</div>
+<div class="trainer-score" id="trainer-score"></div>
+<div class="tip-box" style="margin-top:.5rem;"><strong>Lembre-se:</strong><br>1. Linha vertical ate eixo X = valor de <strong>x</strong><br>2. Linha horizontal ate eixo Y = valor de <strong>y</strong><br>3. Escreva P(<strong>x</strong>, <strong>y</strong>) &mdash; x SEMPRE primeiro!</div>
+</div>
+</div>
+</div>
+</div>
 
-  <!-- ══════════════════════════ SLIDE 4 · MOVIMENTAÇÃO ══════════════════════════ -->
-  <div class="slide" id="s4">
-    <div class="card" style="--card-accent:linear-gradient(90deg,#c47a00,#e24b4a);">
-      <div class="slide-tag" style="--tag-bg:#fff3cc;--tag-color:#7a4e00;">🤖 Movimentação no Plano</div>
-      <div class="slide-title">Como mover um ponto no plano?</div>
-      <div class="two-col">
-        <div>
-          <div class="info-box" style="margin-bottom:.7rem;">
-            <h3>Direção → o que muda?</h3>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:.5rem;">
-              <div style="background:#e8f7ee;border-radius:8px;padding:7px;text-align:center;font-size:12px;font-weight:700;color:#1a5c35;">→ Direita<br><small style="font-weight:400;">+x</small></div>
-              <div style="background:#fde8e2;border-radius:8px;padding:7px;text-align:center;font-size:12px;font-weight:700;color:#7a1a00;">← Esquerda<br><small style="font-weight:400;">−x</small></div>
-              <div style="background:#e8f7ee;border-radius:8px;padding:7px;text-align:center;font-size:12px;font-weight:700;color:#1a5c35;">↑ Cima<br><small style="font-weight:400;">+y</small></div>
-              <div style="background:#fde8e2;border-radius:8px;padding:7px;text-align:center;font-size:12px;font-weight:700;color:#7a1a00;">↓ Baixo<br><small style="font-weight:400;">−y</small></div>
-            </div>
-          </div>
-          <div class="warn-box">
-            <strong>⚠️ Importante:</strong> Aplique os comandos <strong>um por vez</strong>, na ordem!
-          </div>
-        </div>
-        <div>
-          <div class="info-box">
-            <h3>🤖 Exemplo — clique para animar!</h3>
-            <p style="font-size:12px;color:var(--text-muted);margin-bottom:7px;">Ponto inicial: <strong>V(3, 2)</strong></p>
-            <div class="robot-path">
-              <div class="robot-step" id="rs0"><div class="robot-icon" style="background:#dbeeff;">➡️</div><div><strong>2 para DIREITA</strong> → x+2=5<br><small style="color:var(--text-muted);">V(5, 2)</small></div></div>
-              <div class="robot-step" id="rs1"><div class="robot-icon" style="background:#fde8e2;">⬇️</div><div><strong>4 para BAIXO</strong> → y−4=−2<br><small style="color:var(--text-muted);">V(5, −2)</small></div></div>
-              <div class="robot-step" id="rs2"><div class="robot-icon" style="background:#fde8e2;">⬅️</div><div><strong>1 para ESQUERDA</strong> → x−1=4<br><small style="color:var(--text-muted);">V(4, −2)</small></div></div>
-              <div class="robot-step" id="rs3"><div class="robot-icon" style="background:#e8f7ee;">⬆️</div><div><strong>1 para CIMA</strong> → y+1=−1<br><small style="color:var(--text-muted);">V(4, −1)</small></div></div>
-            </div>
-            <div style="margin-top:9px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-              <button class="check-btn" onclick="animateRobot()" id="robot-btn">▶ Animar</button>
-              <span id="robot-result" style="font-size:12px;font-weight:700;color:var(--green);"></span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+<!-- S4 MOVIMENTACAO -->
+<div class="slide" id="s4">
+<div class="card" style="--card-accent:linear-gradient(90deg,#c47a00,#e24b4a);">
+<div class="slide-tag" style="--tag-bg:#fff3cc;--tag-color:#7a4e00;">Movimentacao no Plano</div>
+<div class="slide-title">Como mover um ponto no plano?</div>
+<div class="two-col">
+<div>
+<div class="info-box" style="margin-bottom:.6rem;">
+<h3>Direcao &rarr; o que muda?</h3>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:.4rem;">
+<div style="background:#e8f7ee;border-radius:8px;padding:6px;text-align:center;font-size:12px;font-weight:700;color:#1a5c35;">&rarr; Direita<br><small style="font-weight:400;">+x</small></div>
+<div style="background:#fde8e2;border-radius:8px;padding:6px;text-align:center;font-size:12px;font-weight:700;color:#7a1a00;">&larr; Esquerda<br><small style="font-weight:400;">&minus;x</small></div>
+<div style="background:#e8f7ee;border-radius:8px;padding:6px;text-align:center;font-size:12px;font-weight:700;color:#1a5c35;">&uarr; Cima<br><small style="font-weight:400;">+y</small></div>
+<div style="background:#fde8e2;border-radius:8px;padding:6px;text-align:center;font-size:12px;font-weight:700;color:#7a1a00;">&darr; Baixo<br><small style="font-weight:400;">&minus;y</small></div>
+</div>
+</div>
+<div class="warn-box"><strong>Importante:</strong> Aplique os comandos <strong>um por vez</strong>, na ordem!</div>
+</div>
+<div>
+<div class="info-box">
+<h3>Exemplo &mdash; clique para animar!</h3>
+<p style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">Ponto inicial: <strong>V(3, 2)</strong></p>
+<div class="robot-path">
+<div class="robot-step" id="rs0"><div class="robot-icon" style="background:#dbeeff;">&#x27A1;</div><div><strong>2 para DIREITA</strong> &rarr; x+2=5<br><small style="color:var(--text-muted);">V(5, 2)</small></div></div>
+<div class="robot-step" id="rs1"><div class="robot-icon" style="background:#fde8e2;">&#x2B07;</div><div><strong>4 para BAIXO</strong> &rarr; y&minus;4=&minus;2<br><small style="color:var(--text-muted);">V(5, &minus;2)</small></div></div>
+<div class="robot-step" id="rs2"><div class="robot-icon" style="background:#fde8e2;">&#x2B05;</div><div><strong>1 para ESQUERDA</strong> &rarr; x&minus;1=4<br><small style="color:var(--text-muted);">V(4, &minus;2)</small></div></div>
+<div class="robot-step" id="rs3"><div class="robot-icon" style="background:#e8f7ee;">&#x2B06;</div><div><strong>1 para CIMA</strong> &rarr; y+1=&minus;1<br><small style="color:var(--text-muted);">V(4, &minus;1)</small></div></div>
+</div>
+<div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+<button class="check-btn" onclick="animateRobot()" id="robot-btn">&#x25B6; Animar</button>
+<span id="robot-result" style="font-size:12px;font-weight:700;color:var(--green);"></span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
 
-  <!-- ══════════════════════════ SLIDE 5 · MOVIMENTAÇÃO INTERATIVA ══════════════════════════ -->
-  <div class="slide" id="s5">
-    <div class="card" style="--card-accent:linear-gradient(90deg,#c47a00,#1e8a45);">
-      <div class="slide-tag" style="--tag-bg:#fff3cc;--tag-color:#7a4e00;">🕹️ Pratique Movimentação</div>
-      <div class="slide-title">Mova seu ponto pelo plano!</div>
-      <div class="two-col">
-        <div>
-          <div class="info-box" style="margin-bottom:.7rem;">
-            <h3>Defina o ponto de partida:</h3>
-            <div class="move-input-row" style="margin-top:.5rem;">
-              <span style="font-weight:800;">P(</span>
-              <input class="move-start-input" id="move-start-x" type="number" inputmode="numeric" placeholder="x" value="2"/>
-              <span style="font-weight:800;">,</span>
-              <input class="move-start-input" id="move-start-y" type="number" inputmode="numeric" placeholder="y" value="2"/>
-              <span style="font-weight:800;">)</span>
-              <button class="check-btn" onclick="setMoveStart()" style="font-size:12px;padding:6px 14px;">Definir</button>
-            </div>
-          </div>
-          <div class="move-trainer">
-            <div class="move-display">
-              <div class="move-coord-label">Posição atual:</div>
-              <div class="move-coord-value" id="move-display">P(2, 2)</div>
-              <div class="move-history" id="move-history"></div>
-            </div>
-            <div class="move-buttons">
-              <div></div>
-              <button class="move-btn btn-up" onclick="movePoint(0,1)">⬆️<small>+y</small></button>
-              <div></div>
-              <button class="move-btn btn-left" onclick="movePoint(-1,0)">⬅️<small>−x</small></button>
-              <button class="move-btn btn-reset" onclick="resetMove()">↩ Resetar</button>
-              <button class="move-btn btn-right" onclick="movePoint(1,0)">➡️<small>+x</small></button>
-              <div></div>
-              <button class="move-btn btn-down" onclick="movePoint(0,-1)">⬇️<small>−y</small></button>
-              <div></div>
-            </div>
-          </div>
-        </div>
-        <div>
-          <canvas id="move-canvas" style="border-radius:10px;border:2px solid #c8d8f0;background:#f8fbff;display:block;width:100%;max-width:270px;height:auto;aspect-ratio:1;" width="270" height="270"></canvas>
-          <div class="tip-box" style="margin-top:.6rem;">
-            <strong>💡 Dica:</strong> Observe como as coordenadas mudam. Tente chegar num quadrante específico!
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+<!-- S5 MOVIMENTACAO INTERATIVA -->
+<div class="slide" id="s5">
+<div class="card" style="--card-accent:linear-gradient(90deg,#c47a00,#1e8a45);">
+<div class="slide-tag" style="--tag-bg:#fff3cc;--tag-color:#7a4e00;">Pratique Movimentacao</div>
+<div class="slide-title">Mova seu ponto pelo plano!</div>
+<div class="two-col">
+<div>
+<div class="info-box" style="margin-bottom:.6rem;">
+<h3>Defina o ponto de partida:</h3>
+<div class="move-input-row" style="margin-top:.4rem;">
+<span style="font-weight:800;">P(</span>
+<input class="move-start-input" id="move-start-x" type="text" inputmode="decimal" placeholder="x" value="2"/>
+<span style="font-weight:800;">,</span>
+<input class="move-start-input" id="move-start-y" type="text" inputmode="decimal" placeholder="y" value="2"/>
+<span style="font-weight:800;">)</span>
+<button class="check-btn" onclick="setMoveStart()" style="font-size:12px;padding:5px 12px;min-height:40px;">Definir</button>
+</div>
+</div>
+<div class="move-trainer">
+<div class="move-display">
+<div class="move-coord-label">Posicao atual:</div>
+<div class="move-coord-value" id="move-display">P(2, 2)</div>
+<div class="move-history" id="move-history"></div>
+</div>
+<!-- FIX 3: D-pad com grid-column/row explícitos -->
+<div class="move-buttons">
+<button class="move-btn btn-up"    onclick="movePoint(0,1)">&uarr;<small>+y</small></button>
+<button class="move-btn btn-left"  onclick="movePoint(-1,0)">&larr;<small>&minus;x</small></button>
+<button class="move-btn btn-right" onclick="movePoint(1,0)">&rarr;<small>+x</small></button>
+<button class="move-btn btn-down"  onclick="movePoint(0,-1)">&darr;<small>&minus;y</small></button>
+<button class="move-btn btn-reset" onclick="resetMove()">&#x21A9; Resetar</button>
+</div>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:.6rem;">
+<canvas id="move-canvas" style="border-radius:10px;border:2px solid #c8d8f0;background:#f8fbff;display:block;width:100%;max-width:250px;height:auto;aspect-ratio:1;" width="250" height="250"></canvas>
+<div class="tip-box"><strong>Dica:</strong> Observe como as coordenadas mudam. Tente chegar num quadrante especifico!</div>
+</div>
+</div>
+</div>
+</div>
 
-  <!-- ══════════════════════════ SLIDE 6 · REDUÇÃO ══════════════════════════ -->
-  <div class="slide" id="s6">
-    <div class="card" style="--card-accent:linear-gradient(90deg,#6b3dc4,#a78bfa);">
-      <div class="slide-tag" style="--tag-bg:#ede6ff;--tag-color:#6b3dc4;">🔬 Transformação</div>
-      <div class="slide-title">Redução das Coordenadas por um Número</div>
-      <div class="two-col">
-        <div>
-          <div class="info-box" style="margin-bottom:.7rem;">
-            <h3>O que é uma redução?</h3>
-            <p>Dividir as coordenadas de <strong>todos</strong> os pontos pelo mesmo número <strong style="color:#c43a1a;">k</strong>. A figura fica menor mas <strong>mantém a forma</strong>.</p>
-          </div>
+<!-- S6 REDUCAO -->
+<div class="slide" id="s6">
+<div class="card" style="--card-accent:linear-gradient(90deg,#6b3dc4,#a78bfa);">
+<div class="slide-tag" style="--tag-bg:#ede6ff;--tag-color:#6b3dc4;">Transformacao</div>
+<div class="slide-title">Reducao das Coordenadas por um Numero</div>
+<div class="two-col">
+<div>
+<div class="info-box" style="margin-bottom:.6rem;">
+<h3>O que e uma reducao?</h3>
+<p>Dividir as coordenadas de <strong>todos</strong> os pontos pelo mesmo numero <strong style="color:#c43a1a;">k</strong>. A figura fica menor mas <strong>mantem a forma</strong>.</p>
+</div>
+<div class="fraction-visual reveal">
+<div class="frac-big">
+<span>P(x, y) &divide; <span class="k-highlight">k</span> = P(</span>
+<span class="frac"><span class="frac-num">x</span><span class="frac-den k-highlight">k</span></span>
+<span>,</span>
+<span class="frac"><span class="frac-num">y</span><span class="frac-den k-highlight">k</span></span>
+<span>)</span>
+</div>
+<div style="font-size:11px;color:var(--text-muted);margin-top:5px;">O <span class="k-highlight" style="font-weight:800;">k</span> vai para o denominador das <strong>duas</strong> coordenadas</div>
+</div>
+<div class="tip-box reveal" style="transition-delay:.15s"><strong>Divide os DOIS valores</strong> pelo mesmo <span class="k-highlight">k</span>. O sinal <strong>nao muda!</strong></div>
+<div class="warn-box reveal" style="transition-delay:.3s"><strong>Cuidado:</strong> Resultado nao-inteiro? Escreva como fracao ou decimal. Ex: &minus;3 &divide; 2 = &minus;1,5</div>
+</div>
+<div>
+<div class="info-box">
+<h3>Exemplo: triangulo &divide; <span class="k-highlight">2</span></h3>
+<table class="reduction-table" style="margin-top:.4rem;">
+<thead><tr><th>Vertice</th><th>Original</th><th class="arrow-cell">&divide;<span class="k-highlight">2</span></th><th>Resultado</th></tr></thead>
+<tbody>
+<tr><td><strong>C</strong></td><td>(&minus;4, 2)</td><td class="arrow-cell">&rarr;</td><td><span style="color:var(--green);font-weight:700;">(&minus;2, 1)</span></td></tr>
+<tr><td><strong>B</strong></td><td>(&minus;2, &minus;4)</td><td class="arrow-cell">&rarr;</td><td><span style="color:var(--green);font-weight:700;">(&minus;1, &minus;2)</span></td></tr>
+<tr><td><strong>A</strong></td><td>(2, &minus;3)</td><td class="arrow-cell">&rarr;</td><td><span style="color:var(--green);font-weight:700;">(1, &minus;1,5)</span></td></tr>
+</tbody>
+</table>
+<div style="margin-top:8px;background:var(--purple-light);border-radius:8px;padding:7px 9px;font-size:12px;color:var(--purple);"><strong>k=2 divide cada coordenada. Sinais mantidos!</strong></div>
+</div>
+</div>
+</div>
+</div>
+</div>
 
-          <div class="fraction-visual reveal">
-            <div class="frac-big">
-              <span>P(x, y) &nbsp;÷&nbsp; <span class="k-highlight">k</span> &nbsp;=&nbsp; P(</span>
-              <span class="frac">
-                <span class="frac-num">x</span>
-                <span class="frac-den k-highlight">k</span>
-              </span>
-              <span>,</span>
-              <span class="frac">
-                <span class="frac-num">y</span>
-                <span class="frac-den k-highlight">k</span>
-              </span>
-              <span>)</span>
-            </div>
-            <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">
-              O <span class="k-highlight" style="font-weight:800;">k</span> (vermelho) é o divisor — vai para o denominador das <strong>duas</strong> coordenadas
-            </div>
-          </div>
+<!-- S7 PADROES -->
+<div class="slide" id="s7">
+<div class="card" style="--card-accent:linear-gradient(90deg,#1a6fc4,#1e8a45);">
+<div class="slide-tag" style="--tag-bg:#d4f5e2;--tag-color:#1a5c35;">Padroes e Sequencias</div>
+<div class="slide-title">Pontos com padrao &mdash; como identificar a regra?</div>
+<div class="two-col">
+<div>
+<div class="step-list">
+<div class="step-item reveal"><div class="step-num">1</div><div class="step-text">Observe o que <strong>muda</strong> e o que <strong>permanece igual</strong> entre pontos consecutivos.</div></div>
+<div class="step-item reveal" style="transition-delay:.15s"><div class="step-num">2</div><div class="step-text">Identifique se a mudanca e em <strong>x</strong>, em <strong>y</strong> ou nos dois.</div></div>
+<div class="step-item reveal" style="transition-delay:.3s"><div class="step-num">3</div><div class="step-text">Calcule a <strong>diferenca</strong> entre pares consecutivos para descobrir a regra.</div></div>
+<div class="step-item reveal" style="transition-delay:.45s"><div class="step-num">4</div><div class="step-text">Aplique a regra para encontrar o proximo ponto.</div></div>
+</div>
+</div>
+<div>
+<div class="info-box">
+<h3>Exemplo de sequencia:</h3>
+<p style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">A &rarr; B &rarr; C &rarr; D &rarr; E...</p>
+<div style="display:grid;gap:5px;font-size:12px;">
+<div style="background:#dbeeff;border-radius:8px;padding:6px 8px;"><strong>A(0,6) &rarr; B(1,6):</strong> x+1, y igual</div>
+<div style="background:#e8f7ee;border-radius:8px;padding:6px 8px;"><strong>B(1,6) &rarr; C(1,5):</strong> x igual, y&minus;1</div>
+<div style="background:#dbeeff;border-radius:8px;padding:6px 8px;"><strong>C(1,5) &rarr; D(3,5):</strong> x+2, y igual</div>
+<div style="background:#e8f7ee;border-radius:8px;padding:6px 8px;"><strong>D(3,5) &rarr; E(3,4):</strong> x igual, y&minus;1</div>
+</div>
+<div class="tip-box" style="margin-top:6px;"><strong>Padrao:</strong> alterna entre avancar em x e descer em y.</div>
+</div>
+</div>
+</div>
+</div>
+</div>
 
-          <div class="tip-box reveal" style="transition-delay:.15s">
-            <strong>✅ Divide os DOIS valores</strong> pelo mesmo <span class="k-highlight" style="font-size:14px;font-weight:900;">k</span>. O sinal <strong>não muda!</strong>
-          </div>
-          <div class="warn-box reveal" style="transition-delay:.3s">
-            <strong>⚠️ Cuidado:</strong> Resultado não-inteiro? Escreva como fração ou decimal. Ex: −3 ÷ 2 = −1,5
-          </div>
-        </div>
-        <div>
-          <div class="info-box">
-            <h3>Exemplo: triângulo ÷ <span class="k-highlight">2</span></h3>
-            <table class="reduction-table" style="margin-top:.5rem;">
-              <thead>
-                <tr><th>Vértice</th><th>Original</th><th class="arrow-cell">÷<span class="k-highlight">2</span></th><th>Resultado</th></tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>C</strong></td>
-                  <td>(−4, 2)</td>
-                  <td class="arrow-cell">→</td>
-                  <td>
-                    <span style="color:var(--purple);font-weight:700;">(</span>
-                    <span style="color:var(--blue);font-weight:700;">−4</span>
-                    <span style="color:var(--purple);font-weight:700;">/</span>
-                    <span class="k-highlight">2</span>
-                    <span style="color:var(--purple);font-weight:700;">, </span>
-                    <span style="color:var(--blue);font-weight:700;">2</span>
-                    <span style="color:var(--purple);font-weight:700;">/</span>
-                    <span class="k-highlight">2</span>
-                    <span style="color:var(--purple);font-weight:700;">)</span>
-                    <span style="color:var(--green);font-weight:700;"> = (−2, 1)</span>
-                  </td>
-                </tr>
-                <tr>
-                  <td><strong>B</strong></td>
-                  <td>(−2, −4)</td>
-                  <td class="arrow-cell">→</td>
-                  <td>
-                    <span style="color:var(--purple);font-weight:700;">(</span>
-                    <span style="color:var(--blue);font-weight:700;">−2</span>
-                    <span style="color:var(--purple);font-weight:700;">/</span>
-                    <span class="k-highlight">2</span>
-                    <span style="color:var(--purple);font-weight:700;">, </span>
-                    <span style="color:var(--blue);font-weight:700;">−4</span>
-                    <span style="color:var(--purple);font-weight:700;">/</span>
-                    <span class="k-highlight">2</span>
-                    <span style="color:var(--purple);font-weight:700;">)</span>
-                    <span style="color:var(--green);font-weight:700;"> = (−1, −2)</span>
-                  </td>
-                </tr>
-                <tr>
-                  <td><strong>A</strong></td>
-                  <td>(2, −3)</td>
-                  <td class="arrow-cell">→</td>
-                  <td>
-                    <span style="color:var(--purple);font-weight:700;">(</span>
-                    <span style="color:var(--blue);font-weight:700;">2</span>
-                    <span style="color:var(--purple);font-weight:700;">/</span>
-                    <span class="k-highlight">2</span>
-                    <span style="color:var(--purple);font-weight:700;">, </span>
-                    <span style="color:var(--blue);font-weight:700;">−3</span>
-                    <span style="color:var(--purple);font-weight:700;">/</span>
-                    <span class="k-highlight">2</span>
-                    <span style="color:var(--purple);font-weight:700;">)</span>
-                    <span style="color:var(--green);font-weight:700;"> = (1, −1,5)</span>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-            <div style="margin-top:9px;background:var(--purple-light);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--purple);">
-              <strong>O <span class="k-highlight">k=2</span> (vermelho) é dividido em cada coordenada.</strong><br>
-              Os sinais se mantiveram. Figura ficou menor!
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+<!-- S8 QUIZ -->
+<div class="slide" id="s8">
+<div class="card" style="--card-accent:linear-gradient(90deg,#e24b4a,#f4896b);max-width:clamp(480px,90vw,1100px);">
+<div class="slide-tag" style="--tag-bg:#fde8e2;--tag-color:#7a1a00;">Desafie-se!</div>
+<div class="slide-title">Teste seus conhecimentos</div>
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:.7rem;">
+<span style="font-size:12px;font-weight:700;color:var(--text-muted);">Placar:</span>
+<span id="quiz-score" style="font-size:16px;font-weight:800;color:var(--blue);">0 / 5</span>
+<div id="quiz-dots" style="display:flex;gap:4px;"></div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:clamp(5px,.8vw,10px);" id="quiz-area">
+<div class="challenge-card reveal" id="q0"><div class="q-text">1. P(&minus;3, 5) est&aacute; em qual quadrante?</div><div class="options"><button class="opt-btn" onclick="answerQ(0,'1')">1&ordm;</button><button class="opt-btn" onclick="answerQ(0,'2')">2&ordm;</button><button class="opt-btn" onclick="answerQ(0,'3')">3&ordm;</button><button class="opt-btn" onclick="answerQ(0,'4')">4&ordm;</button></div><div class="feedback" id="fb0"></div></div>
+<div class="challenge-card reveal" id="q1" style="transition-delay:.12s"><div class="q-text">2. De (2,3), anda 4 para esquerda e 2 para baixo. Onde chega?</div><div class="options"><button class="opt-btn" onclick="answerQ(1,'a')">(&minus;2, 1)</button><button class="opt-btn" onclick="answerQ(1,'b')">(6, 1)</button><button class="opt-btn" onclick="answerQ(1,'c')">(&minus;2, 5)</button><button class="opt-btn" onclick="answerQ(1,'d')">(2, &minus;1)</button></div><div class="feedback" id="fb1"></div></div>
+<div class="challenge-card reveal" id="q2" style="transition-delay:.24s"><div class="q-text">3. A(6,&minus;4) sofre redu&ccedil;&atilde;o por 2. Novas coordenadas?</div><div class="options"><button class="opt-btn" onclick="answerQ(2,'a')">(3, &minus;2)</button><button class="opt-btn" onclick="answerQ(2,'b')">(4, &minus;2)</button><button class="opt-btn" onclick="answerQ(2,'c')">(3, 2)</button><button class="opt-btn" onclick="answerQ(2,'d')">(12, &minus;8)</button></div><div class="feedback" id="fb2"></div></div>
+<div class="challenge-card reveal" id="q3" style="transition-delay:.36s"><div class="q-text">4. Qual ponto est&aacute; no eixo Y (sem quadrante)?</div><div class="options"><button class="opt-btn" onclick="answerQ(3,'a')">(0, 5)</button><button class="opt-btn" onclick="answerQ(3,'b')">(3, 0)</button><button class="opt-btn" onclick="answerQ(3,'c')">(2, 5)</button><button class="opt-btn" onclick="answerQ(3,'d')">(&minus;1, 3)</button></div><div class="feedback" id="fb3"></div></div>
+<div class="challenge-card reveal" id="q4" style="grid-column:1/-1;transition-delay:.48s"><div class="q-text">5. Tri&acirc;ngulo com A(&minus;2,4), B(&minus;4,&minus;2) e C(3,&minus;1). Qual v&eacute;rtice est&aacute; no 2&ordm; quadrante?</div><div class="options"><button class="opt-btn" onclick="answerQ(4,'a')">Apenas A</button><button class="opt-btn" onclick="answerQ(4,'b')">Apenas B</button><button class="opt-btn" onclick="answerQ(4,'c')">A e B</button><button class="opt-btn" onclick="answerQ(4,'d')">C</button></div><div class="feedback" id="fb4"></div></div>
+</div>
+</div>
+</div>
 
-  <!-- ══════════════════════════ SLIDE 7 · PADRÕES ══════════════════════════ -->
-  <div class="slide" id="s7">
-    <div class="card" style="--card-accent:linear-gradient(90deg,#1a6fc4,#1e8a45);">
-      <div class="slide-tag" style="--tag-bg:#d4f5e2;--tag-color:#1a5c35;">🔢 Padrões e Sequências</div>
-      <div class="slide-title">Pontos com padrão — como identificar a regra?</div>
-      <div class="two-col">
-        <div>
-          <div class="step-list">
-            <div class="step-item reveal"><div class="step-num">1</div><div class="step-text">Observe o que <strong>muda</strong> e o que <strong>permanece igual</strong> entre pontos consecutivos.</div></div>
-            <div class="step-item reveal" style="transition-delay:.15s"><div class="step-num">2</div><div class="step-text">Identifique se a mudança é em <strong>x</strong>, em <strong>y</strong> ou nos dois.</div></div>
-            <div class="step-item reveal" style="transition-delay:.3s"><div class="step-num">3</div><div class="step-text">Calcule a <strong>diferença</strong> entre pares consecutivos para descobrir a regra.</div></div>
-            <div class="step-item reveal" style="transition-delay:.45s"><div class="step-num">4</div><div class="step-text">Aplique a regra para encontrar o próximo ponto.</div></div>
-          </div>
-        </div>
-        <div>
-          <div class="info-box">
-            <h3>Exemplo de sequência:</h3>
-            <p style="font-size:12px;color:var(--text-muted);margin-bottom:7px;">A → B → C → D → E…</p>
-            <div style="display:grid;gap:5px;font-size:12px;">
-              <div style="background:#dbeeff;border-radius:8px;padding:7px 9px;"><strong>A(0,6) → B(1,6):</strong> x+1, y igual</div>
-              <div style="background:#e8f7ee;border-radius:8px;padding:7px 9px;"><strong>B(1,6) → C(1,5):</strong> x igual, y−1</div>
-              <div style="background:#dbeeff;border-radius:8px;padding:7px 9px;"><strong>C(1,5) → D(3,5):</strong> x+2, y igual</div>
-              <div style="background:#e8f7ee;border-radius:8px;padding:7px 9px;"><strong>D(3,5) → E(3,4):</strong> x igual, y−1</div>
-            </div>
-            <div class="tip-box" style="margin-top:7px;">
-              <strong>🧠 Padrão:</strong> alterna entre avançar em x e descer em y, com x crescendo cada vez mais.
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ══════════════════════════ SLIDE 8 · QUIZ ══════════════════════════ -->
-  <div class="slide" id="s8">
-    <div class="card" style="--card-accent:linear-gradient(90deg,#e24b4a,#f4896b);max-width:clamp(480px,85vw,1100px);">
-      <div class="slide-tag" style="--tag-bg:#fde8e2;--tag-color:#7a1a00;">⚡ Desafie-se!</div>
-      <div class="slide-title">Teste seus conhecimentos</div>
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:.85rem;">
-        <span style="font-size:13px;font-weight:700;color:var(--text-muted);">Placar:</span>
-        <span id="quiz-score" style="font-size:17px;font-weight:800;color:var(--blue);">0 / 5</span>
-        <div id="quiz-dots" style="display:flex;gap:4px;"></div>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,.8vw,12px);" id="quiz-area">
-
-        <div class="challenge-card reveal" id="q0">
-          <div class="q-text">1. P(−3, 5) está em qual quadrante?</div>
-          <div class="options">
-            <button class="opt-btn" onclick="answerQ(0,'1º')">1º</button>
-            <button class="opt-btn" onclick="answerQ(0,'2º')">2º</button>
-            <button class="opt-btn" onclick="answerQ(0,'3º')">3º</button>
-            <button class="opt-btn" onclick="answerQ(0,'4º')">4º</button>
-          </div>
-          <div class="feedback" id="fb0"></div>
-        </div>
-
-        <div class="challenge-card reveal" id="q1" style="transition-delay:.12s">
-          <div class="q-text">2. De (2,3), anda 4 para esquerda e 2 para baixo. Onde chega?</div>
-          <div class="options">
-            <button class="opt-btn" onclick="answerQ(1,'(−2, 1)')">(−2, 1)</button>
-            <button class="opt-btn" onclick="answerQ(1,'(6, 1)')">(6, 1)</button>
-            <button class="opt-btn" onclick="answerQ(1,'(−2, 5)')">(−2, 5)</button>
-            <button class="opt-btn" onclick="answerQ(1,'(2, −1)')">(2, −1)</button>
-          </div>
-          <div class="feedback" id="fb1"></div>
-        </div>
-
-        <div class="challenge-card reveal" id="q2" style="transition-delay:.24s">
-          <div class="q-text">3. A(6,−4) sofre redução por 2. Novas coordenadas?</div>
-          <div class="options">
-            <button class="opt-btn" onclick="answerQ(2,'(3, −2)')">(3, −2)</button>
-            <button class="opt-btn" onclick="answerQ(2,'(4, −2)')">(4, −2)</button>
-            <button class="opt-btn" onclick="answerQ(2,'(3, 2)')">(3, 2)</button>
-            <button class="opt-btn" onclick="answerQ(2,'(12, −8)')">(12, −8)</button>
-          </div>
-          <div class="feedback" id="fb2"></div>
-        </div>
-
-        <div class="challenge-card reveal" id="q3" style="transition-delay:.36s">
-          <div class="q-text">4. Qual ponto está no eixo Y (sem quadrante)?</div>
-          <div class="options">
-            <button class="opt-btn" onclick="answerQ(3,'(0, 5)')">(0, 5)</button>
-            <button class="opt-btn" onclick="answerQ(3,'(3, 0)')">(3, 0)</button>
-            <button class="opt-btn" onclick="answerQ(3,'(2, 5)')">(2, 5)</button>
-            <button class="opt-btn" onclick="answerQ(3,'(−1, 3)')">(−1, 3)</button>
-          </div>
-          <div class="feedback" id="fb3"></div>
-        </div>
-
-        <div class="challenge-card reveal" id="q4" style="grid-column:1/-1;transition-delay:.48s">
-          <div class="q-text">5. Triângulo com A(−2,4), B(−4,−2) e C(3,−1). Qual vértice está no 2º quadrante?</div>
-          <div class="options">
-            <button class="opt-btn" onclick="answerQ(4,'Apenas A')">Apenas A</button>
-            <button class="opt-btn" onclick="answerQ(4,'Apenas B')">Apenas B</button>
-            <button class="opt-btn" onclick="answerQ(4,'A e B')">A e B</button>
-            <button class="opt-btn" onclick="answerQ(4,'C')">C</button>
-          </div>
-          <div class="feedback" id="fb4"></div>
-        </div>
-
-      </div>
-    </div>
-  </div>
-
-  <!-- ══════════════════════════ SLIDE 9 · RESUMÃO ══════════════════════════ -->
-  <div class="slide" id="s9">
-    <div class="card" style="--card-accent:linear-gradient(90deg,#1a6fc4,#6b3dc4,#1e8a45);max-width:clamp(480px,85vw,1100px);">
-      <div class="slide-tag" style="--tag-bg:#dbeeff;--tag-color:#1a4f8c;">📋 Resumão para o Simulado</div>
-      <div class="slide-title">Tudo que você precisa lembrar!</div>
-      <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;font-weight:700;">💡 Clique e segure qualquer card para ver mais detalhes!</div>
-      <div class="three-col">
-
-        <div class="resumo-card reveal" style="border-color:#4a9eed;" data-rov="parordenado">
-          <h3 style="color:var(--blue);font-size:14px;font-weight:700;margin-bottom:.3rem;">📍 Par Ordenado</h3>
-          <p style="font-size:13px;color:var(--text-muted);">Sempre P(<strong>x</strong>, <strong>y</strong>)</p>
-          <p style="font-size:13px;color:var(--text-muted);">x = abscissa (horizontal)</p>
-          <p style="font-size:13px;color:var(--text-muted);">y = ordenada (vertical)</p>
-          <p style="margin-top:5px;font-size:13px;color:var(--text-muted);"><strong>A ordem importa!</strong></p>
-          <div class="hold-hint">Segure para ver mais ⬆️</div>
-        </div>
-
-        <div class="resumo-card reveal" style="border-color:#f4c430;transition-delay:.12s" data-rov="quadrantes">
-          <h3 style="color:var(--amber);font-size:14px;font-weight:700;margin-bottom:.3rem;">🗺️ Quadrantes</h3>
-          <p style="font-size:13px;color:var(--text-muted);">1°: (+, +)</p>
-          <p style="font-size:13px;color:var(--text-muted);">2°: (−, +)</p>
-          <p style="font-size:13px;color:var(--text-muted);">3°: (−, −)</p>
-          <p style="font-size:13px;color:var(--text-muted);">4°: (+, −)</p>
-          <p style="margin-top:5px;font-size:13px;color:var(--text-muted);">Eixo → sem quadrante!</p>
-          <div class="hold-hint">Segure para ver mais ⬆️</div>
-        </div>
-
-        <div class="resumo-card reveal" style="border-color:#6fcf97;transition-delay:.24s" data-rov="movimentacao">
-          <h3 style="color:var(--green);font-size:14px;font-weight:700;margin-bottom:.3rem;">🤖 Movimentação</h3>
-          <p style="font-size:13px;color:var(--text-muted);">→ Direita: +x</p>
-          <p style="font-size:13px;color:var(--text-muted);">← Esquerda: −x</p>
-          <p style="font-size:13px;color:var(--text-muted);">↑ Cima: +y</p>
-          <p style="font-size:13px;color:var(--text-muted);">↓ Baixo: −y</p>
-          <div class="hold-hint">Segure para ver mais ⬆️</div>
-        </div>
-
-        <div class="resumo-card reveal" style="border-color:#a78bfa;transition-delay:.36s" data-rov="reducao">
-          <h3 style="color:var(--purple);font-size:14px;font-weight:700;margin-bottom:.3rem;">🔬 Redução</h3>
-          <p style="font-size:13px;color:var(--text-muted);">P(x, y) ÷ <span class="k-highlight">k</span></p>
-          <p style="font-size:13px;color:var(--text-muted);">= P(x/<span class="k-highlight">k</span>, y/<span class="k-highlight">k</span>)</p>
-          <p style="margin-top:5px;font-size:13px;color:var(--text-muted);">Divide os dois valores.</p>
-          <p style="font-size:13px;color:var(--text-muted);">Sinal não muda!</p>
-          <div class="hold-hint">Segure para ver mais ⬆️</div>
-        </div>
-
-        <div class="resumo-card reveal" style="border-color:#f4896b;grid-column:span 2;transition-delay:.48s" data-rov="macetes">
-          <h3 style="color:var(--coral);font-size:14px;font-weight:700;margin-bottom:.3rem;">🧠 Macetes de ouro</h3>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:5px;font-size:12px;color:var(--text-muted);">
-            <p>✅ Primeiro x, depois y</p>
-            <p>✅ Direita/Cima = soma</p>
-            <p>✅ Esquerda/Baixo = subtrai</p>
-            <p>✅ Eixo = sem quadrante</p>
-            <p>✅ Redução mantém o sinal</p>
-            <p>✅ Anti-horário → 1°,2°,3°,4°</p>
-          </div>
-          <div class="hold-hint">Segure para ver mais ⬆️</div>
-        </div>
-      </div>
-      <div style="text-align:center;margin-top:1rem;font-size:14px;color:var(--text-muted);">
-        Bons estudos! 🎉 Você está preparado(a) para o simulado!
-      </div>
-    </div>
-  </div>
+<!-- S9 RESUMAO -->
+<div class="slide" id="s9">
+<div class="card" style="--card-accent:linear-gradient(90deg,#1a6fc4,#6b3dc4,#1e8a45);max-width:clamp(480px,90vw,1100px);">
+<div class="slide-tag" style="--tag-bg:#dbeeff;--tag-color:#1a4f8c;">Resumao para o Simulado</div>
+<div class="slide-title">Tudo que voce precisa lembrar!</div>
+<div style="font-size:11px;color:var(--text-muted);margin-bottom:8px;font-weight:700;">Clique e segure qualquer card para ver mais detalhes!</div>
+<div class="three-col">
+<div class="resumo-card reveal" style="border-color:#4a9eed;" data-rov="parordenado">
+<h3 style="color:var(--blue);font-size:13px;font-weight:700;margin-bottom:.3rem;">Par Ordenado</h3>
+<p style="font-size:12px;color:var(--text-muted);">Sempre P(<strong>x</strong>, <strong>y</strong>)</p>
+<p style="font-size:12px;color:var(--text-muted);">x = abscissa (horizontal)</p>
+<p style="font-size:12px;color:var(--text-muted);">y = ordenada (vertical)</p>
+<p style="margin-top:4px;font-size:12px;color:var(--text-muted);"><strong>A ordem importa!</strong></p>
+<div class="hold-hint">Segure para ver mais</div>
+</div>
+<div class="resumo-card reveal" style="border-color:#f4c430;transition-delay:.12s" data-rov="quadrantes">
+<h3 style="color:var(--amber);font-size:13px;font-weight:700;margin-bottom:.3rem;">Quadrantes</h3>
+<p style="font-size:12px;color:var(--text-muted);">1&deg;: (+, +)</p>
+<p style="font-size:12px;color:var(--text-muted);">2&deg;: (&minus;, +)</p>
+<p style="font-size:12px;color:var(--text-muted);">3&deg;: (&minus;, &minus;)</p>
+<p style="font-size:12px;color:var(--text-muted);">4&deg;: (+, &minus;)</p>
+<p style="margin-top:4px;font-size:12px;color:var(--text-muted);">Eixo = sem quadrante!</p>
+<div class="hold-hint">Segure para ver mais</div>
+</div>
+<div class="resumo-card reveal" style="border-color:#6fcf97;transition-delay:.24s" data-rov="movimentacao">
+<h3 style="color:var(--green);font-size:13px;font-weight:700;margin-bottom:.3rem;">Movimentacao</h3>
+<p style="font-size:12px;color:var(--text-muted);">&rarr; Direita: +x</p>
+<p style="font-size:12px;color:var(--text-muted);">&larr; Esquerda: &minus;x</p>
+<p style="font-size:12px;color:var(--text-muted);">&uarr; Cima: +y</p>
+<p style="font-size:12px;color:var(--text-muted);">&darr; Baixo: &minus;y</p>
+<div class="hold-hint">Segure para ver mais</div>
+</div>
+<div class="resumo-card reveal" style="border-color:#a78bfa;transition-delay:.36s" data-rov="reducao">
+<h3 style="color:var(--purple);font-size:13px;font-weight:700;margin-bottom:.3rem;">Reducao</h3>
+<p style="font-size:12px;color:var(--text-muted);">P(x, y) &divide; <span class="k-highlight">k</span></p>
+<p style="font-size:12px;color:var(--text-muted);">= P(x/<span class="k-highlight">k</span>, y/<span class="k-highlight">k</span>)</p>
+<p style="margin-top:4px;font-size:12px;color:var(--text-muted);">Divide os dois. Sinal nao muda!</p>
+<div class="hold-hint">Segure para ver mais</div>
+</div>
+<div class="resumo-card reveal" style="border-color:#f4896b;grid-column:span 2;transition-delay:.48s" data-rov="macetes">
+<h3 style="color:var(--coral);font-size:13px;font-weight:700;margin-bottom:.3rem;">Macetes de ouro</h3>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:4px;font-size:11px;color:var(--text-muted);">
+<p>&#x2705; Primeiro x, depois y</p><p>&#x2705; Direita/Cima = soma</p>
+<p>&#x2705; Esquerda/Baixo = subtrai</p><p>&#x2705; Eixo = sem quadrante</p>
+<p>&#x2705; Reducao mantem o sinal</p><p>&#x2705; Anti-horario 1,2,3,4</p>
+</div>
+<div class="hold-hint">Segure para ver mais</div>
+</div>
+</div>
+<div style="text-align:center;margin-top:.8rem;font-size:13px;color:var(--text-muted);">Bons estudos! &#x1F389; Voce esta preparado(a) para o simulado!</div>
+</div>
+</div>
 
 </div><!-- /slides-outer -->
 
-<!-- ─── NAV ─── -->
 <div id="nav">
-  <button class="nav-btn" id="btn-prev" onclick="changeSlide(-1)" disabled>←</button>
-  <div class="dot-row" id="dot-row"></div>
-  <span id="slide-info">1 / 10</span>
-  <button class="nav-btn" id="btn-next" onclick="changeSlide(1)">→</button>
+<button class="nav-btn" id="btn-prev" onclick="changeSlide(-1)" disabled>&larr;</button>
+<div class="dot-row" id="dot-row"></div>
+<span id="slide-info">1 / 10</span>
+<button class="nav-btn" id="btn-next" onclick="changeSlide(1)">&rarr;</button>
 </div>
 
 <script>
-/* ──────────────────────────────────
-   STARS
-────────────────────────────────── */
-const starsEl = document.getElementById('stars');
-for(let i=0;i<100;i++){
-  const s=document.createElement('div'); s.className='star';
-  const sz=Math.random()*2+.5;
-  s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${2+Math.random()*4}s;--o:${.3+Math.random()*.7}`;
-  starsEl.appendChild(s);
-}
+// STARS
+const starsEl=document.getElementById('stars');
+for(let i=0;i<100;i++){const s=document.createElement('div');s.className='star';const sz=Math.random()*2+.5;s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${2+Math.random()*4}s;--o:${.3+Math.random()*.7}`;starsEl.appendChild(s)}
 
-/* ──────────────────────────────────
-   SLIDE ENGINE
-────────────────────────────────── */
-const TOTAL=10;
-let current=0, animating=false;
-
+// SLIDE ENGINE
+const TOTAL=10;let current=0,animating=false;
 const dotRow=document.getElementById('dot-row');
-for(let i=0;i<TOTAL;i++){
-  const d=document.createElement('div');
-  d.className='dot'+(i===0?' active':'');
-  d.onclick=()=>goTo(i);
-  dotRow.appendChild(d);
-}
+for(let i=0;i<TOTAL;i++){const d=document.createElement('div');d.className='dot'+(i===0?' active':'');d.onclick=()=>goTo(i);dotRow.appendChild(d)}
 
 function updateNav(){
   dotRow.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===current));
@@ -1270,210 +629,173 @@ function updateNav(){
 }
 
 function goTo(idx){
-  if(animating||idx===current||idx<0||idx>=TOTAL) return;
+  if(animating||idx===current||idx<0||idx>=TOTAL)return;
   animating=true;
-
   const fromEl=document.getElementById('s'+current);
-  const toEl  =document.getElementById('s'+idx);
-  const dir   =idx>current?1:-1;
-
-  fromEl.style.transition='opacity .5s ease, transform .5s ease';
+  const toEl=document.getElementById('s'+idx);
+  const dir=idx>current?1:-1;
+  fromEl.style.transition='opacity .5s ease,transform .5s ease';
   fromEl.style.opacity='0';
   fromEl.style.transform=`translateY(${dir*-50}px) scale(0.97)`;
   fromEl.style.pointerEvents='none';
-
   toEl.style.transition='none';
   toEl.style.opacity='0';
   toEl.style.transform=`translateY(${dir*45}px) scale(0.97)`;
   toEl.classList.add('active');
-
+  toEl.scrollTop=0; // reset scroll
   toEl.getBoundingClientRect();
-  toEl.style.transition='opacity 0.55s ease, transform 0.55s ease';
+  toEl.style.transition='opacity 0.55s ease,transform 0.55s ease';
   toEl.style.opacity='1';
   toEl.style.transform='none';
   toEl.style.pointerEvents='all';
-
   setTimeout(()=>{
     fromEl.classList.remove('active');
-    fromEl.style.transition='';
-    fromEl.style.opacity='';
-    fromEl.style.transform='';
-    current=idx;
-    updateNav();
-    triggerReveal();
-    if(current===3) initCanvas();
-    if(current===5) { initMoveCanvas(); drawMoveCanvas(); }
+    fromEl.style.transition='';fromEl.style.opacity='';fromEl.style.transform='';
+    current=idx;updateNav();triggerReveal();
+    if(current===3)initCanvas();
+    if(current===5){initMoveCanvas();drawMoveCanvas();}
     animating=false;
   },550);
 }
+function changeSlide(d){goTo(current+d)}
 
-function changeSlide(d){ goTo(current+d); }
-
-/* ──────────────────────────────────
-   INPUT EVENTS
-────────────────────────────────── */
+// KEYBOARD
 document.addEventListener('keydown',e=>{
-  // Don't navigate if focus is on an input
-  if(document.activeElement && (document.activeElement.tagName==='INPUT')) return;
-  if(e.key==='ArrowRight'||e.key==='ArrowDown') changeSlide(1);
-  if(e.key==='ArrowLeft' ||e.key==='ArrowUp')   changeSlide(-1);
+  if(document.activeElement&&document.activeElement.tagName==='INPUT')return;
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')changeSlide(1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp')changeSlide(-1);
 });
 
+// WHEEL - FIX 2: respeita scroll interno
 let lastWheel=0;
 window.addEventListener('wheel',e=>{
   const now=Date.now();
-  if(now-lastWheel<800) return;
+  if(now-lastWheel<800)return;
+  const sl=document.getElementById('s'+current);
+  const isScrollable=sl.scrollHeight>sl.clientHeight+4;
+  if(isScrollable){
+    const atTop=sl.scrollTop<=2;
+    const atBottom=sl.scrollTop>=sl.scrollHeight-sl.clientHeight-2;
+    if(e.deltaY>0&&!atBottom)return;
+    if(e.deltaY<0&&!atTop)return;
+  }
   lastWheel=now;
-  if(e.deltaY>25) changeSlide(1);
-  else if(e.deltaY<-25) changeSlide(-1);
+  if(e.deltaY>25)changeSlide(1);
+  else if(e.deltaY<-25)changeSlide(-1);
 },{passive:true});
 
-let touchStartY=0, touchStartX=0, touchStartTime=0;
+// TOUCH - FIX 2: respeita scroll interno
+let touchStartY=0,touchStartX=0,touchStartTime=0,touchStartScrollTop=0;
 const slidesOuter=document.getElementById('slides-outer');
-
 slidesOuter.addEventListener('touchstart',e=>{
   touchStartY=e.touches[0].clientY;
   touchStartX=e.touches[0].clientX;
   touchStartTime=Date.now();
+  touchStartScrollTop=document.getElementById('s'+current).scrollTop;
 },{passive:true});
-
 slidesOuter.addEventListener('touchend',e=>{
   const dt=Date.now()-touchStartTime;
   const dy=touchStartY-e.changedTouches[0].clientY;
   const dx=touchStartX-e.changedTouches[0].clientX;
-  if(dt>500) return;
+  if(dt>600)return;
+  const sl=document.getElementById('s'+current);
+  const isScrollable=sl.scrollHeight>sl.clientHeight+4;
   if(Math.abs(dy)>Math.abs(dx)){
-    if(Math.abs(dy)>40){ if(dy>0) changeSlide(1); else changeSlide(-1); }
-  } else {
-    if(Math.abs(dx)>40){ if(dx>0) changeSlide(1); else changeSlide(-1); }
+    if(Math.abs(dy)<50)return;
+    if(isScrollable){
+      const atTop=touchStartScrollTop<=2;
+      const atBottom=touchStartScrollTop>=sl.scrollHeight-sl.clientHeight-2;
+      if(dy>0&&!atBottom)return;
+      if(dy<0&&!atTop)return;
+    }
+    if(dy>0)changeSlide(1);else changeSlide(-1);
+  }else{
+    if(Math.abs(dx)>50){if(dx>0)changeSlide(1);else changeSlide(-1);}
   }
 },{passive:true});
 
-/* ──────────────────────────────────
-   REVEAL ANIMATIONS — com reset ao voltar
-────────────────────────────────── */
+// REVEAL
 function triggerReveal(){
   const slide=document.getElementById('s'+current);
-  // Reset first
-  slide.querySelectorAll('.reveal').forEach(el=>{
-    el.classList.remove('visible');
-    // Force reflow to restart transition
-    void el.offsetWidth;
-  });
-  // Then animate in with delay
+  slide.querySelectorAll('.reveal').forEach(el=>{el.classList.remove('visible');void el.offsetWidth});
   slide.querySelectorAll('.reveal').forEach((el,i)=>{
-    const baseDelay = parseFloat(el.style.transitionDelay)||0;
-    setTimeout(()=>el.classList.add('visible'), 100 + i*90 + baseDelay*500);
+    const base=parseFloat(el.style.transitionDelay)||0;
+    setTimeout(()=>el.classList.add('visible'),100+i*90+base*500);
   });
 }
-setTimeout(triggerReveal,80);
-updateNav();
+setTimeout(triggerReveal,80);updateNav();
 
-/* ──────────────────────────────────
-   QUADRANT CLICK & HOLD
-────────────────────────────────── */
-function setupHoldables(selector, dataAttr, overlayPrefix){
-  document.querySelectorAll(selector).forEach(el=>{
-    let timer=null;
-    const show=()=>{
-      const id=el.getAttribute(dataAttr);
-      const ov=document.getElementById(overlayPrefix+id);
-      if(ov){ ov.classList.add('visible'); }
-    };
-    const hide=()=>{
-      const id=el.getAttribute(dataAttr);
-      const ov=document.getElementById(overlayPrefix+id);
-      if(ov){ ov.classList.remove('visible'); }
-      if(timer){ clearTimeout(timer); timer=null; }
-    };
-    el.addEventListener('mousedown', ()=>{ timer=setTimeout(show,150); });
-    el.addEventListener('mouseup', hide);
-    el.addEventListener('mouseleave', hide);
-    el.addEventListener('touchstart', e=>{ e.preventDefault(); timer=setTimeout(show,150); },{passive:false});
-    el.addEventListener('touchend', hide);
-    el.addEventListener('touchcancel', hide);
+// HOLDABLES
+function setupHoldables(sel,attr,prefix){
+  document.querySelectorAll(sel).forEach(el=>{
+    let t=null;
+    const show=()=>{const id=el.getAttribute(attr);const ov=document.getElementById(prefix+id);if(ov)ov.classList.add('visible')};
+    const hide=()=>{const id=el.getAttribute(attr);const ov=document.getElementById(prefix+id);if(ov)ov.classList.remove('visible');if(t){clearTimeout(t);t=null}};
+    el.addEventListener('mousedown',()=>{t=setTimeout(show,150)});
+    el.addEventListener('mouseup',hide);el.addEventListener('mouseleave',hide);
+    el.addEventListener('touchstart',e=>{e.preventDefault();t=setTimeout(show,150)},{passive:false});
+    el.addEventListener('touchend',hide);el.addEventListener('touchcancel',hide);
   });
 }
-
 setupHoldables('[data-qov]','data-qov','qov');
 setupHoldables('[data-rov]','data-rov','rov-');
 
-/* ──────────────────────────────────
-   COORDINATE TRAINER (Slide 3) — eixos -5 a 5
-────────────────────────────────── */
-let canvasInit=false, targetX=0, targetY=0, totalQ=0, hits=0;
+// FIX 1: parse que aceita numero negativo de input text
+function parseNum(val){
+  const c=val.trim().replace(',','.');
+  const n=parseFloat(c);
+  return isNaN(n)?NaN:n;
+}
 
+// COORD TRAINER
+let canvasInit=false,targetX=0,targetY=0,totalQ=0,hits=0;
 function initCanvas(){
-  if(canvasInit) return; canvasInit=true;
+  if(canvasInit)return;canvasInit=true;
   const scoreEl=document.getElementById('trainer-score');
-  for(let i=0;i<8;i++){
-    const d=document.createElement('div'); d.className='score-dot'; d.id='sd'+i;
-    scoreEl.appendChild(d);
-  }
+  for(let i=0;i<8;i++){const d=document.createElement('div');d.className='score-dot';d.id='sd'+i;scoreEl.appendChild(d)}
   newPoint();
   const canvas=document.getElementById('coord-canvas');
-  canvas.addEventListener('click', newPoint);
-  canvas.addEventListener('touchend',e=>{ e.preventDefault(); newPoint(); },{passive:false});
-  document.getElementById('check-coord-btn').addEventListener('click', checkCoord);
-  document.getElementById('input-y').addEventListener('keypress',e=>{ if(e.key==='Enter') checkCoord(); });
-  document.getElementById('input-x').addEventListener('keypress',e=>{ if(e.key==='Enter') document.getElementById('input-y').focus(); });
+  canvas.addEventListener('click',newPoint);
+  canvas.addEventListener('touchend',e=>{e.preventDefault();newPoint()},{passive:false});
+  document.getElementById('check-coord-btn').addEventListener('click',checkCoord);
+  document.getElementById('input-y').addEventListener('keypress',e=>{if(e.key==='Enter')checkCoord()});
+  document.getElementById('input-x').addEventListener('keypress',e=>{if(e.key==='Enter')document.getElementById('input-y').focus()});
 }
-
 function drawCanvas(){
-  const canvas=document.getElementById('coord-canvas');
-  if(!canvas) return;
+  const canvas=document.getElementById('coord-canvas');if(!canvas)return;
   const ctx=canvas.getContext('2d');
-  const CW=canvas.offsetWidth||270, CH=canvas.offsetHeight||270;
-  canvas.width=CW; canvas.height=CH;
-  const cx=CW/2, cy=CH/2, unit=(Math.min(CW,CH)-20)/10; // -5 to 5 = 10 units
-
-  ctx.clearRect(0,0,CW,CH);
-  ctx.fillStyle='#f8fbff'; ctx.fillRect(0,0,CW,CH);
-
-  // Grid
-  ctx.strokeStyle='#dce8f8'; ctx.lineWidth=.5;
-  for(let i=-5;i<=5;i++){
-    ctx.beginPath(); ctx.moveTo(cx+i*unit,8); ctx.lineTo(cx+i*unit,CH-8); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(8,cy+i*unit); ctx.lineTo(CW-8,cy+i*unit); ctx.stroke();
-  }
-  // Axes
-  ctx.strokeStyle='#1a6fc4'; ctx.lineWidth=2;
-  ctx.beginPath(); ctx.moveTo(8,cy); ctx.lineTo(CW-8,cy); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(cx,CH-8); ctx.lineTo(cx,8); ctx.stroke();
-  // Arrows
+  const CW=canvas.offsetWidth||240,CH=canvas.offsetHeight||240;
+  canvas.width=CW;canvas.height=CH;
+  const cx=CW/2,cy=CH/2,unit=(Math.min(CW,CH)-20)/10;
+  ctx.clearRect(0,0,CW,CH);ctx.fillStyle='#f8fbff';ctx.fillRect(0,0,CW,CH);
+  ctx.strokeStyle='#dce8f8';ctx.lineWidth=.5;
+  for(let i=-5;i<=5;i++){ctx.beginPath();ctx.moveTo(cx+i*unit,8);ctx.lineTo(cx+i*unit,CH-8);ctx.stroke();ctx.beginPath();ctx.moveTo(8,cy+i*unit);ctx.lineTo(CW-8,cy+i*unit);ctx.stroke()}
+  ctx.strokeStyle='#1a6fc4';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(8,cy);ctx.lineTo(CW-8,cy);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx,CH-8);ctx.lineTo(cx,8);ctx.stroke();
   ctx.fillStyle='#1a6fc4';
-  ctx.beginPath(); ctx.moveTo(CW-8,cy); ctx.lineTo(CW-15,cy-5); ctx.lineTo(CW-15,cy+5); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(cx,8); ctx.lineTo(cx-5,15); ctx.lineTo(cx+5,15); ctx.fill();
-  // Labels
-  ctx.fillStyle='#1a6fc4'; ctx.font='bold '+Math.round(unit*.55)+'px Nunito, sans-serif';
-  ctx.fillText('x',CW-7,cy+4); ctx.fillText('y',cx+4,10);
-  // Ticks
-  ctx.fillStyle='#888'; ctx.textAlign='center';
-  ctx.font=Math.round(unit*.42)+'px Nunito, sans-serif';
+  ctx.beginPath();ctx.moveTo(CW-8,cy);ctx.lineTo(CW-15,cy-5);ctx.lineTo(CW-15,cy+5);ctx.fill();
+  ctx.beginPath();ctx.moveTo(cx,8);ctx.lineTo(cx-5,15);ctx.lineTo(cx+5,15);ctx.fill();
+  ctx.fillStyle='#1a6fc4';ctx.font='bold '+Math.round(unit*.55)+'px Nunito,sans-serif';
+  ctx.fillText('x',CW-7,cy+4);ctx.fillText('y',cx+4,10);
+  ctx.fillStyle='#888';ctx.textAlign='center';ctx.font=Math.round(unit*.42)+'px Nunito,sans-serif';
   for(let i=-5;i<=5;i++){
-    if(i===0) continue;
-    ctx.fillText(i, cx+i*unit, cy+unit*.65);
-    ctx.fillText(i, cx-unit*.55, cy-i*unit+unit*.18);
-    ctx.strokeStyle='#bbb'; ctx.lineWidth=1;
-    ctx.beginPath(); ctx.moveTo(cx+i*unit,cy-3); ctx.lineTo(cx+i*unit,cy+3); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cx-3,cy-i*unit); ctx.lineTo(cx+3,cy-i*unit); ctx.stroke();
+    if(i===0)continue;
+    ctx.fillText(i,cx+i*unit,cy+unit*.65);ctx.fillText(i,cx-unit*.55,cy-i*unit+unit*.18);
+    ctx.strokeStyle='#bbb';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(cx+i*unit,cy-3);ctx.lineTo(cx+i*unit,cy+3);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx-3,cy-i*unit);ctx.lineTo(cx+3,cy-i*unit);ctx.stroke();
   }
-  ctx.fillStyle='#888'; ctx.fillText('O',cx+unit*.38,cy+unit*.58);
-
-  // Dashed guides
-  ctx.setLineDash([4,3]);
-  ctx.strokeStyle='#e24b4a'; ctx.lineWidth=1.2;
-  ctx.beginPath(); ctx.moveTo(cx+targetX*unit,cy); ctx.lineTo(cx+targetX*unit,cy-targetY*unit); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(cx,cy-targetY*unit); ctx.lineTo(cx+targetX*unit,cy-targetY*unit); ctx.stroke();
+  ctx.fillStyle='#888';ctx.fillText('O',cx+unit*.38,cy+unit*.58);
+  ctx.setLineDash([4,3]);ctx.strokeStyle='#e24b4a';ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(cx+targetX*unit,cy);ctx.lineTo(cx+targetX*unit,cy-targetY*unit);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx,cy-targetY*unit);ctx.lineTo(cx+targetX*unit,cy-targetY*unit);ctx.stroke();
   ctx.setLineDash([]);
-  // Point
-  ctx.beginPath(); ctx.arc(cx+targetX*unit,cy-targetY*unit,6,0,Math.PI*2);
-  ctx.fillStyle='#e24b4a'; ctx.fill();
-  ctx.strokeStyle='white'; ctx.lineWidth=2; ctx.stroke();
-  ctx.fillStyle='#e24b4a'; ctx.font='bold '+Math.round(unit*.52)+'px Nunito, sans-serif';
-  ctx.textAlign='left'; ctx.fillText('A',cx+targetX*unit+8,cy-targetY*unit-5);
+  ctx.beginPath();ctx.arc(cx+targetX*unit,cy-targetY*unit,6,0,Math.PI*2);
+  ctx.fillStyle='#e24b4a';ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#e24b4a';ctx.font='bold '+Math.round(unit*.52)+'px Nunito,sans-serif';ctx.textAlign='left';
+  ctx.fillText('A',cx+targetX*unit+8,cy-targetY*unit-5);
 }
-
 function newPoint(){
   const vals=[-5,-4,-3,-2,-1,1,2,3,4,5];
   targetX=vals[Math.floor(Math.random()*vals.length)];
@@ -1485,217 +807,134 @@ function newPoint(){
   document.getElementById('input-x').focus();
   drawCanvas();
 }
-
 function checkCoord(){
-  const ix=parseInt(document.getElementById('input-x').value);
-  const iy=parseInt(document.getElementById('input-y').value);
+  const ix=parseNum(document.getElementById('input-x').value);
+  const iy=parseNum(document.getElementById('input-y').value);
   const fb=document.getElementById('trainer-feedback');
-  if(isNaN(ix)||isNaN(iy)){ fb.textContent='Preencha os dois valores!'; return; }
+  if(isNaN(ix)||isNaN(iy)){fb.textContent='Preencha os dois valores!';return}
   if(totalQ<8){
     const dot=document.getElementById('sd'+totalQ);
     if(ix===targetX&&iy===targetY){
-      fb.textContent='✅ Correto! Muito bem!'; fb.className='trainer-feedback ok';
-      hits++; if(dot) dot.classList.add('hit');
-    } else {
-      fb.textContent=`❌ Errado! Era A(${targetX}, ${targetY}). Próximo!`;
-      fb.className='trainer-feedback nok'; if(dot) dot.classList.add('miss');
+      fb.textContent='Correto! Muito bem!';fb.className='trainer-feedback ok';
+      hits++;if(dot)dot.classList.add('hit');
+    }else{
+      fb.textContent=`Errado! Era A(${targetX}, ${targetY}). Proximo!`;
+      fb.className='trainer-feedback nok';if(dot)dot.classList.add('miss');
     }
     totalQ++;
   }
   setTimeout(newPoint,1200);
 }
+window.addEventListener('resize',()=>{if(canvasInit)drawCanvas();if(moveCanvasInit)drawMoveCanvas()});
 
-window.addEventListener('resize',()=>{ if(canvasInit) drawCanvas(); if(moveCanvasInit) drawMoveCanvas(); });
-
-/* ──────────────────────────────────
-   ROBOT ANIMATION (Slide 4)
-────────────────────────────────── */
+// ROBOT
 let robotDone=false;
 function animateRobot(){
   if(robotDone){
     ['rs0','rs1','rs2','rs3'].forEach(id=>document.getElementById(id).classList.remove('show'));
     document.getElementById('robot-result').textContent='';
-    document.getElementById('robot-btn').textContent='▶ Animar';
-    robotDone=false; return;
+    document.getElementById('robot-btn').textContent='Animar';
+    robotDone=false;return;
   }
   ['rs0','rs1','rs2','rs3'].forEach((id,i)=>{
     setTimeout(()=>{
       document.getElementById(id).classList.add('show');
-      if(i===3) setTimeout(()=>{
-        document.getElementById('robot-result').textContent='🎯 Posição final: V(4, −1)';
-        document.getElementById('robot-btn').textContent='↩ Resetar';
-        robotDone=true;
-      },400);
+      if(i===3)setTimeout(()=>{document.getElementById('robot-result').textContent='Posicao final: V(4, -1)';document.getElementById('robot-btn').textContent='Resetar';robotDone=true},400);
     },i*800);
   });
 }
 
-/* ──────────────────────────────────
-   MOVEMENT TRAINER (Slide 5)
-────────────────────────────────── */
-let moveCanvasInit=false;
-let moveX=2, moveY=2, moveStartX=2, moveStartY=2;
-let moveLog=[];
-
-function initMoveCanvas(){
-  if(moveCanvasInit) return;
-  moveCanvasInit=true;
-  drawMoveCanvas();
-}
-
+// MOVE TRAINER
+let moveCanvasInit=false,moveX=2,moveY=2,moveStartX=2,moveStartY=2,moveLog=[];
+function initMoveCanvas(){if(moveCanvasInit)return;moveCanvasInit=true;drawMoveCanvas()}
 function setMoveStart(){
-  const sx=parseInt(document.getElementById('move-start-x').value);
-  const sy=parseInt(document.getElementById('move-start-y').value);
-  if(isNaN(sx)||isNaN(sy)) return;
-  // Clamp to -5..5
-  moveStartX=Math.max(-5,Math.min(5,sx));
-  moveStartY=Math.max(-5,Math.min(5,sy));
-  moveX=moveStartX; moveY=moveStartY;
-  moveLog=[];
-  updateMoveDisplay();
-  drawMoveCanvas();
+  const sx=parseNum(document.getElementById('move-start-x').value);
+  const sy=parseNum(document.getElementById('move-start-y').value);
+  if(isNaN(sx)||isNaN(sy))return;
+  moveStartX=Math.max(-5,Math.min(5,sx));moveStartY=Math.max(-5,Math.min(5,sy));
+  moveX=moveStartX;moveY=moveStartY;moveLog=[];updateMoveDisplay();drawMoveCanvas();
 }
-
-function resetMove(){
-  moveX=moveStartX; moveY=moveStartY;
-  moveLog=[];
-  updateMoveDisplay();
-  drawMoveCanvas();
-}
-
+function resetMove(){moveX=moveStartX;moveY=moveStartY;moveLog=[];updateMoveDisplay();drawMoveCanvas()}
 function movePoint(dx,dy){
-  const nx=moveX+dx, ny=moveY+dy;
-  if(nx<-6||nx>6||ny<-6||ny>6) return; // soft limit
-  const dir = dx>0?'→ Direita':dx<0?'← Esquerda':dy>0?'↑ Cima':'↓ Baixo';
-  moveLog.push(`${dir} → P(${nx}, ${ny})`);
-  moveX=nx; moveY=ny;
-  updateMoveDisplay(true);
-  drawMoveCanvas();
+  const nx=moveX+dx,ny=moveY+dy;
+  if(nx<-6||nx>6||ny<-6||ny>6)return;
+  const dir=dx>0?'Direita':dx<0?'Esquerda':dy>0?'Cima':'Baixo';
+  moveLog.push(`${dir} => P(${nx},${ny})`);
+  moveX=nx;moveY=ny;updateMoveDisplay(true);drawMoveCanvas();
 }
-
 function updateMoveDisplay(pop){
   const disp=document.getElementById('move-display');
   disp.textContent=`P(${moveX}, ${moveY})`;
-  if(pop){
-    disp.classList.remove('pop');
-    void disp.offsetWidth;
-    disp.classList.add('pop');
-    setTimeout(()=>disp.classList.remove('pop'),300);
-  }
-  const hist=document.getElementById('move-history');
-  hist.textContent = moveLog.length>0 ? moveLog[moveLog.length-1] : '';
+  if(pop){disp.classList.remove('pop');void disp.offsetWidth;disp.classList.add('pop');setTimeout(()=>disp.classList.remove('pop'),300)}
+  document.getElementById('move-history').textContent=moveLog.length>0?moveLog[moveLog.length-1]:'';
 }
-
 function drawMoveCanvas(){
-  const canvas=document.getElementById('move-canvas');
-  if(!canvas) return;
+  const canvas=document.getElementById('move-canvas');if(!canvas)return;
   const ctx=canvas.getContext('2d');
-  const CW=canvas.offsetWidth||270, CH=canvas.offsetHeight||270;
-  canvas.width=CW; canvas.height=CH;
-  const cx=CW/2, cy=CH/2, unit=(Math.min(CW,CH)-20)/12; // -6 to 6
-
-  ctx.clearRect(0,0,CW,CH);
-  ctx.fillStyle='#f8fbff'; ctx.fillRect(0,0,CW,CH);
-
-  // Grid
-  ctx.strokeStyle='#dce8f8'; ctx.lineWidth=.5;
-  for(let i=-6;i<=6;i++){
-    ctx.beginPath(); ctx.moveTo(cx+i*unit,5); ctx.lineTo(cx+i*unit,CH-5); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(5,cy+i*unit); ctx.lineTo(CW-5,cy+i*unit); ctx.stroke();
-  }
-  // Axes
-  ctx.strokeStyle='#1a6fc4'; ctx.lineWidth=1.5;
-  ctx.beginPath(); ctx.moveTo(5,cy); ctx.lineTo(CW-5,cy); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(cx,CH-5); ctx.lineTo(cx,5); ctx.stroke();
-  // Arrows
+  const CW=canvas.offsetWidth||250,CH=canvas.offsetHeight||250;
+  canvas.width=CW;canvas.height=CH;
+  const cx=CW/2,cy=CH/2,unit=(Math.min(CW,CH)-20)/12;
+  ctx.clearRect(0,0,CW,CH);ctx.fillStyle='#f8fbff';ctx.fillRect(0,0,CW,CH);
+  ctx.strokeStyle='#dce8f8';ctx.lineWidth=.5;
+  for(let i=-6;i<=6;i++){ctx.beginPath();ctx.moveTo(cx+i*unit,5);ctx.lineTo(cx+i*unit,CH-5);ctx.stroke();ctx.beginPath();ctx.moveTo(5,cy+i*unit);ctx.lineTo(CW-5,cy+i*unit);ctx.stroke()}
+  ctx.strokeStyle='#1a6fc4';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(5,cy);ctx.lineTo(CW-5,cy);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx,CH-5);ctx.lineTo(cx,5);ctx.stroke();
   ctx.fillStyle='#1a6fc4';
-  ctx.beginPath(); ctx.moveTo(CW-5,cy); ctx.lineTo(CW-12,cy-4); ctx.lineTo(CW-12,cy+4); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(cx,5); ctx.lineTo(cx-4,12); ctx.lineTo(cx+4,12); ctx.fill();
-  // Labels
-  ctx.fillStyle='#1a6fc4'; ctx.font='bold '+Math.round(unit*.55)+'px Nunito,sans-serif';
-  ctx.fillText('x',CW-4,cy+4); ctx.fillText('y',cx+3,9);
-  // Ticks
-  ctx.fillStyle='#aaa'; ctx.textAlign='center';
-  ctx.font=Math.round(unit*.38)+'px Nunito,sans-serif';
+  ctx.beginPath();ctx.moveTo(CW-5,cy);ctx.lineTo(CW-12,cy-4);ctx.lineTo(CW-12,cy+4);ctx.fill();
+  ctx.beginPath();ctx.moveTo(cx,5);ctx.lineTo(cx-4,12);ctx.lineTo(cx+4,12);ctx.fill();
+  ctx.fillStyle='#1a6fc4';ctx.font='bold '+Math.round(unit*.55)+'px Nunito,sans-serif';ctx.fillText('x',CW-4,cy+4);ctx.fillText('y',cx+3,9);
+  ctx.fillStyle='#aaa';ctx.textAlign='center';ctx.font=Math.round(unit*.38)+'px Nunito,sans-serif';
   for(let i=-5;i<=5;i++){
-    if(i===0) continue;
-    ctx.fillText(i, cx+i*unit, cy+unit*.65);
-    ctx.fillText(i, cx-unit*.55, cy-i*unit+unit*.18);
-    ctx.strokeStyle='#ccc'; ctx.lineWidth=.8;
-    ctx.beginPath(); ctx.moveTo(cx+i*unit,cy-3); ctx.lineTo(cx+i*unit,cy+3); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cx-3,cy-i*unit); ctx.lineTo(cx+3,cy-i*unit); ctx.stroke();
+    if(i===0)continue;
+    ctx.fillText(i,cx+i*unit,cy+unit*.65);ctx.fillText(i,cx-unit*.55,cy-i*unit+unit*.18);
+    ctx.strokeStyle='#ccc';ctx.lineWidth=.8;
+    ctx.beginPath();ctx.moveTo(cx+i*unit,cy-3);ctx.lineTo(cx+i*unit,cy+3);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx-3,cy-i*unit);ctx.lineTo(cx+3,cy-i*unit);ctx.stroke();
   }
-  ctx.fillStyle='#aaa'; ctx.fillText('O',cx+unit*.38,cy+unit*.58);
-
-  // Trail: draw lines from start to current
+  ctx.fillStyle='#aaa';ctx.fillText('O',cx+unit*.38,cy+unit*.58);
   if(moveLog.length>0){
-    // Reconstruct path
-    let px=moveStartX,py=moveStartY;
-    const path=[[px,py]];
-    moveLog.forEach(entry=>{
-      const m=entry.match(/P\((-?\d+),\s*(-?\d+)\)/);
-      if(m) path.push([parseInt(m[1]),parseInt(m[2])]);
-    });
-    ctx.setLineDash([3,3]);
-    ctx.strokeStyle='rgba(26,111,196,0.35)';
-    ctx.lineWidth=1.5;
-    ctx.beginPath();
-    path.forEach(([px,py],i)=>{
-      if(i===0) ctx.moveTo(cx+px*unit,cy-py*unit);
-      else ctx.lineTo(cx+px*unit,cy-py*unit);
-    });
-    ctx.stroke();
-    ctx.setLineDash([]);
-    // Start marker
-    ctx.beginPath(); ctx.arc(cx+moveStartX*unit,cy-moveStartY*unit,4,0,Math.PI*2);
-    ctx.fillStyle='rgba(26,111,196,0.4)'; ctx.fill();
+    let px=moveStartX,py=moveStartY;const path=[[px,py]];
+    moveLog.forEach(entry=>{const m=entry.match(/P\((-?\d+),(-?\d+)\)/);if(m)path.push([parseInt(m[1]),parseInt(m[2])])});
+    ctx.setLineDash([3,3]);ctx.strokeStyle='rgba(26,111,196,.35)';ctx.lineWidth=1.5;
+    ctx.beginPath();path.forEach(([px,py],i)=>{if(i===0)ctx.moveTo(cx+px*unit,cy-py*unit);else ctx.lineTo(cx+px*unit,cy-py*unit)});
+    ctx.stroke();ctx.setLineDash([]);
+    ctx.beginPath();ctx.arc(cx+moveStartX*unit,cy-moveStartY*unit,4,0,Math.PI*2);ctx.fillStyle='rgba(26,111,196,.4)';ctx.fill();
   }
-
-  // Current point
-  ctx.beginPath(); ctx.arc(cx+moveX*unit,cy-moveY*unit,7,0,Math.PI*2);
-  ctx.fillStyle='#e24b4a'; ctx.fill();
-  ctx.strokeStyle='white'; ctx.lineWidth=2; ctx.stroke();
-  ctx.fillStyle='#e24b4a'; ctx.font='bold '+Math.round(unit*.52)+'px Nunito,sans-serif';
-  ctx.textAlign='left'; ctx.fillText(`P(${moveX},${moveY})`,cx+moveX*unit+10,cy-moveY*unit-5);
+  ctx.beginPath();ctx.arc(cx+moveX*unit,cy-moveY*unit,7,0,Math.PI*2);
+  ctx.fillStyle='#e24b4a';ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#e24b4a';ctx.font='bold '+Math.round(unit*.52)+'px Nunito,sans-serif';ctx.textAlign='left';
+  ctx.fillText(`P(${moveX},${moveY})`,cx+moveX*unit+10,cy-moveY*unit-5);
 }
 
-/* ──────────────────────────────────
-   QUIZ (Slide 8) — com reset ao revisitar
-────────────────────────────────── */
-const ANSWERS={0:'2º',1:'(−2, 1)',2:'(3, −2)',3:'(0, 5)',4:'Apenas A'};
-const EXPL={
-  0:'x negativo (−3) e y positivo (5) → 2º quadrante!',
-  1:'x: 2−4=−2 / y: 3−2=1 → (−2, 1)',
-  2:'6÷2=3 e −4÷2=−2 → (3, −2)',
-  3:'x=0 → ponto no eixo Y, fora dos quadrantes!',
-  4:'A(−2,4): x−,y+ → 2°. B(−4,−2) → 3°. C(3,−1) → 4°.'
-};
-let answered={};
-let quizScore=0;
-
+// QUIZ
+const ANSWERS={0:'2',1:'a',2:'a',3:'a',4:'a'};
+const LABELS={0:{2:'2o quadrante: x neg, y pos'},1:{a:'x: 2-4=-2, y: 3-2=1 => (-2,1)'},2:{a:'6/2=3 e -4/2=-2 => (3,-2)'},3:{a:'x=0 => ponto no eixo Y!'},4:{a:'A(-2,4): x-,y+ => 2o. B => 3o. C => 4o.'}};
+const EXPL={0:'x negativo (-3) e y positivo (5) => 2o quadrante!',1:'x: 2-4=-2 / y: 3-2=1 => (-2, 1)',2:'6/2=3 e -4/2=-2 => (3, -2)',3:'x=0 => ponto no eixo Y, fora dos quadrantes!',4:'A(-2,4): x-,y+ => 2o. B(-4,-2) => 3o. C(3,-1) => 4o.'};
+let answered={},quizScore=0;
 function answerQ(q,choice){
-  if(answered[q]) return;
-  answered[q]=true;
+  if(answered[q])return;answered[q]=true;
   const fb=document.getElementById('fb'+q);
   const card=document.getElementById('q'+q);
-  card.querySelectorAll('.opt-btn').forEach(b=>{
+  const isCorrect=choice===ANSWERS[q];
+  card.querySelectorAll('.opt-btn').forEach((b,i)=>{
     b.disabled=true;
-    if(b.textContent.trim()===choice) b.classList.add(choice===ANSWERS[q]?'correct':'wrong');
-    if(b.textContent.trim()===ANSWERS[q]&&choice!==ANSWERS[q]) b.classList.add('correct');
+    const btnChoice=['1','2','3','4','a','b','c','d'][i]||choice;
   });
-  if(choice===ANSWERS[q]){
-    fb.textContent='✅ Correto! '+EXPL[q]; fb.className='feedback ok'; quizScore++;
-  } else {
-    fb.textContent='❌ '+EXPL[q]; fb.className='feedback nok';
-  }
+  // highlight buttons
+  const btns=card.querySelectorAll('.opt-btn');
+  btns.forEach(b=>{
+    const bc=b.getAttribute('onclick').match(/'([^']+)'\)/)[1];
+    if(bc===choice)b.classList.add(isCorrect?'correct':'wrong');
+    if(bc===ANSWERS[q]&&!isCorrect)b.classList.add('correct');
+  });
+  if(isCorrect){fb.textContent='Correto! '+EXPL[q];fb.className='feedback ok';quizScore++;}
+  else{fb.textContent='Errado. '+EXPL[q];fb.className='feedback nok';}
   document.getElementById('quiz-score').textContent=`${quizScore} / 5`;
   const dot=document.createElement('span');
-  dot.style.cssText=`display:inline-block;width:10px;height:10px;border-radius:50%;background:${choice===ANSWERS[q]?'#1e8a45':'#c43a1a'};margin-right:3px;`;
+  dot.style.cssText=`display:inline-block;width:10px;height:10px;border-radius:50%;background:${isCorrect?'#1e8a45':'#c43a1a'};margin-right:3px`;
   document.getElementById('quiz-dots').appendChild(dot);
 }
-
-// Robot: reset when leaving slide 4
-const _origGoTo = goTo;
 </script>
 </body>
 </html>
